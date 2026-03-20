@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Delete Project{% endblock %}
+{% block content %}
+
+<div class="dash-wrap">
+  <div class="dash-header">
+    <h1 class="dash-title">🗑️ Delete Project</h1>
+    <p class="dash-subtitle">This can’t be undone.</p>
+  </div>
+
+  <div class="panel-card">
+    <p>Are you sure you want to delete <b>{{ project.title }}</b>?</p>
+
+    <form method="POST">
+      {% csrf_token %}
+      <div class="form-actions">
+        <button class="btn btn-danger" type="submit">Yes, Delete</button>
+        <a class="btn btn-ghost" href="{% url 'project_list' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

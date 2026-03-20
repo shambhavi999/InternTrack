@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Reminders{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="page-kicker">🔔 REMINDERS</div>
+    <h1 class="page-h1">Stay on track</h1>
+    <p class="page-sub">
+      Organize upcoming tasks, deadlines, and important actions for your internship journey.
+    </p>
+  </div>
+
+  <div class="head-actions">
+    <a href="{% url 'add_reminder' %}" class="btn-pro btn-pro-primary">
+      <span class="btn-ic">＋</span> Add Reminder
+    </a>
+  </div>
+</div>
+
+<div class="stats-row">
+  <div class="stat-pro">
+    <div class="stat-top">
+      <div class="stat-name">Pending reminders</div>
+      <div class="stat-badge soft">🔔</div>
+    </div>
+    <div class="stat-value">{{ reminders_total }}</div>
+    <div class="stat-foot">Tasks still to complete</div>
+  </div>
+
+  <div class="stat-pro">
+    <div class="stat-top">
+      <div class="stat-name">Completed</div>
+      <div class="stat-badge soft">✅</div>
+    </div>
+    <div class="stat-value">{{ completed_total }}</div>
+    <div class="stat-foot">Finished reminders</div>
+  </div>
+
+  <div class="stat-pro">
+    <div class="stat-top">
+      <div class="stat-name">Due today</div>
+      <div class="stat-badge soft">📅</div>
+    </div>
+    <div class="stat-value">{{ today_reminders }}</div>
+    <div class="stat-foot">Things to do today</div>
+  </div>
+</div>
+
+<div class="panel-card" style="padding:24px; border-radius:22px; background:var(--card); border:1px solid var(--border); box-shadow:0 18px 35px var(--shadow);">
+  {% if reminders %}
+    <div class="list">
+      {% for reminder in reminders %}
+        <div class="list-item" style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding:18px 0; border-bottom:1px solid var(--border);">
+          <div>
+            <div class="list-title" style="font-size:24px; font-weight:900; {% if reminder.is_completed %}opacity:.6; text-decoration:line-through;{% endif %}">
+              {{ reminder.title }}
+            </div>
+
+            <div class="list-sub" style="margin-top:8px; color:var(--muted);">
+              Date: <strong>{{ reminder.reminder_date }}</strong>
+              {% if reminder.reminder_time %}
+                • Time: <strong>{{ reminder.reminder_time }}</strong>
+              {% endif %}
+            </div>
+
+            <div style="margin-top:10px;">
+              {% if reminder.is_completed %}
+                <span class="badge b-green">Completed</span>
+              {% elif reminder.reminder_date == today %}
+                <span class="badge b-blue">Due Today</span>
+              {% else %}
+                <span class="badge b-gray">Pending</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="list-actions" style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a href="{% url 'toggle_reminder' reminder.pk %}" class="btn-pro btn-pro-ghost">
+              {% if reminder.is_completed %}Mark Pending{% else %}Mark Done{% endif %}
+            </a>
+            <a href="{% url 'delete_reminder' reminder.pk %}" class="btn-pro btn-pro-danger">Delete</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-pro">
+      <div class="empty-ic">🔔</div>
+      <h3>No reminders yet</h3>
+      <p>Add your first reminder to keep your internship prep organized.</p>
+      <a href="{% url 'add_reminder' %}" class="btn-pro btn-pro-primary">＋ Add Reminder</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Streak{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="page-kicker">🔥 STREAK</div>
+    <h1 class="page-h1">Consistency tracker</h1>
+    <p class="page-sub">
+      Stay motivated by tracking your daily consistency and momentum.
+      Build a strong habit around your internship preparation.
+    </p>
+  </div>
+</div>
+
+<div class="stats-row">
+  <div class="stat-pro">
+    <div class="stat-top">
+      <div class="stat-name">Current streak</div>
+      <div class="stat-badge soft">🔥</div>
+    </div>
+    <div class="stat-value">{{ streak_current }}</div>
+    <div class="stat-foot">Keep showing up daily</div>
+  </div>
+
+  <div class="stat-pro">
+    <div class="stat-top">
+      <div class="stat-name">Best streak</div>
+      <div class="stat-badge soft">🏆</div>
+    </div>
+    <div class="stat-value">{{ streak_best }}</div>
+    <div class="stat-foot">Your highest consistency record</div>
+  </div>
+</div>
+
+<div class="panel-card" style="margin-top:20px; padding:28px; border-radius:22px; background:var(--card); border:1px solid var(--border); box-shadow:0 18px 35px var(--shadow);">
+  <h2 style="margin-top:0; font-size:28px;">Daily check-in</h2>
+  <p style="color:var(--muted); line-height:1.7; font-size:16px;">
+    Check in once every day to maintain your streak. Missing more than one day resets it.
+  </p>
+
+  {% if last_check_in %}
+    <p style="margin-top:12px; color:var(--muted);">
+      Last check-in: <strong>{{ last_check_in }}</strong>
+    </p>
+  {% else %}
+    <p style="margin-top:12px; color:var(--muted);">
+      No check-in yet. Start today.
+    </p>
+  {% endif %}
+
+  {% if message %}
+    <div style="margin-top:16px; padding:12px 14px; border-radius:14px; background:rgba(44,94,188,0.08); border:1px solid var(--border); font-weight:700;">
+      {{ message }}
+    </div>
+  {% endif %}
+
+  <form method="POST" style="margin-top:20px;">
+    {% csrf_token %}
+    {% if checked_in_today %}
+      <button type="submit" class="btn-pro btn-pro-ghost" disabled style="opacity:.65; cursor:not-allowed;">
+        ✅ Checked In Today
+      </button>
+    {% else %}
+      <button type="submit" class="btn-pro btn-pro-primary">
+        🔥 Check In Today
+      </button>
+    {% endif %}
+  </form>
+
+  <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:22px;">
+    <div class="chip active">Daily consistency</div>
+    <div class="chip">Momentum</div>
+    <div class="chip">Discipline</div>
+  </div>
+</div>
+{% endblock %}
+

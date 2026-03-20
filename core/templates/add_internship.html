@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Add Internship{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="page-kicker">📄 INTERNSHIPS</div>
+    <h1 class="page-h1">Add internship</h1>
+    <p class="page-sub">
+      Add a new internship application and keep track of your progress.
+    </p>
+  </div>
+</div>
+
+<div class="panel-card" style="
+  padding: 28px;
+  border-radius: 22px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 18px 35px var(--shadow);
+  max-width: 700px;
+">
+
+  <form method="POST" class="form-wrap">
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <div class="form-actions" style="
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:20px;
+    ">
+      <button type="submit" class="btn-pro btn-pro-primary">
+        Save Internship
+      </button>
+
+      <a href="{% url 'internship_list' %}" class="btn-pro btn-pro-ghost">
+        Cancel
+      </a>
+    </div>
+
+  </form>
+</div>
+{% endblock %}

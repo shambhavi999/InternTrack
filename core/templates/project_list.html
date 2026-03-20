@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Projects{% endblock %}
+
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <div class="page-kicker">🧩 Projects</div>
+    <h1 class="page-h1">Build tracker</h1>
+    <p class="page-sub">Track what you’re building for internships. Keep it clean, searchable, and recruiter-ready.</p>
+  </div>
+
+  <div class="head-actions">
+    <a href="{% url 'add_project' %}" class="btn-pro btn-pro-primary">
+      <span class="btn-ic">＋</span> Add Project
+    </a>
+  </div>
+</div>
+
+<!-- Stats Row -->
+<div class="stats-row">
+  <div class="stat-pro">
+    <div class="stat-top">
+      <div class="stat-name">Total projects</div>
+      <div class="stat-badge soft">📦</div>
+    </div>
+    <div class="stat-value">{{ projects_total|default:0 }}</div>
+    <div class="stat-foot">All your tracked builds</div>
+  </div>
+
+  <div class="stat-pro">
+    <div class="stat-top">
+      <div class="stat-name">Completed</div>
+      <div class="stat-badge soft">✅</div>
+    </div>
+    <div class="stat-value">{{ projects_completed|default:0 }}</div>
+    <div class="stat-foot">Ready to show recruiters</div>
+  </div>
+
+  <div class="stat-pro">
+    <div class="stat-top">
+      <div class="stat-name">In progress</div>
+      <div class="stat-badge soft">⚙️</div>
+    </div>
+    <div class="stat-value">{{ projects_in_progress|default:0 }}</div>
+    <div class="stat-foot">Currently cooking</div>
+  </div>
+</div>
+
+<!-- Toolbar -->
+<div class="toolbar-pro">
+  <div class="search-pro">
+    <span class="s-ic">🔎</span>
+    <input id="projectSearch" type="text" placeholder="Search by title, tech stack, notes..." oninput="filterProjects()" />
+  </div>
+
+  <div class="filters-pro">
+    <button class="chip" onclick="setFilter('all')" id="chip-all">All</button>
+    <button class="chip" onclick="setFilter('pending')" id="chip-pending">Pending</button>
+    <button class="chip" onclick="setFilter('in_progress')" id="chip-in_progress">In progress</button>
+    <button class="chip" onclick="setFilter('completed')" id="chip-completed">Completed</button>
+  </div>
+</div>
+
+<!-- Grid -->
+<div class="grid-pro" id="projectsGrid">
+
+  {% if projects %}
+    {% for p in projects %}
+      <article class="p-card"
+               data-status="{{ p.status|default:'' }}"
+               data-search="{{ p.title }} {{ p.tech_stack|default:'' }} {{ p.notes|default:'' }}">
+        <div class="p-head">
+          <div class="p-title">
+            <div class="p-name">{{ p.title }}</div>
+
+            <div class="p-meta">
+              {% if p.tech_stack %}
+                <span class="tag">🧠 {{ p.tech_stack }}</span>
+              {% endif %}
+
+              <span class="badge {% if p.status == 'completed' %}b-green{% elif p.status == 'in_progress' %}b-blue{% else %}b-gray{% endif %}">
+                {% if p.status == 'completed' %}Completed{% elif p.status == 'in_progress' %}In Progress{% else %}Pending{% endif %}
+              </span>
+
+              {% if p.link %}
+                <a class="link-mini" href="{{ p.link }}" target="_blank" rel="noopener">Open link ↗</a>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="p-actions">
+            <a class="btn-pro btn-pro-ghost" href="{% url 'edit_project' p.id %}">Edit</a>
+            <a class="btn-pro btn-pro-danger" href="{% url 'delete_project' p.id %}">Delete</a>
+          </div>
+        </div>
+
+        {% if p.notes %}
+          <div class="p-notes">{{ p.notes }}</div>
+        {% else %}
+          <div class="p-notes muted">No notes yet. Add what you built, features, and impact.</div>
+        {% endif %}
+
+        <div class="p-foot">
+          <div class="p-hint">
+            {% if p.created_at %}Added: {{ p.created_at|date:"d M Y" }}{% else %}Keep updating it as you progress{% endif %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  {% else %}
+    <div class="empty-pro">
+      <div class="empty-ic">🧩</div>
+      <h3>No projects yet</h3>
+      <p>Add your first build. Even small projects become strong when you track them well.</p>
+      <a href="{% url 'add_project' %}" class="btn-pro btn-pro-primary">＋ Add Project</a>
+    </div>
+  {% endif %}
+
+</div>
+
+<script>
+  let currentFilter = "all";
+
+  function setFilter(status){
+    currentFilter = status;
+    // chips UI
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    const chip = document.getElementById("chip-" + status);
+    if(chip) chip.classList.add("active");
+    filterProjects();
+  }
+
+  function filterProjects(){
+    const q = (document.getElementById("projectSearch")?.value || "").toLowerCase().trim();
+    const cards = document.querySelectorAll("#projectsGrid .p-card");
+
+    cards.forEach(card => {
+      const status = (card.getAttribute("data-status") || "").toLowerCase();
+      const hay = (card.getAttribute("data-search") || "").toLowerCase();
+
+      const matchText = !q || hay.includes(q);
+      const matchStatus = (currentFilter === "all") || (status === currentFilter);
+
+      card.style.display = (matchText && matchStatus) ? "" : "none";
+    });
+  }
+
+  // default chip
+  setFilter("all");
+</script>
+
+{% endblock %}

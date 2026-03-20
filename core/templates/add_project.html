@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Add Project{% endblock %}
+{% block content %}
+
+<div class="dash-wrap">
+  <div class="dash-header">
+    <h1 class="dash-title">➕ Add Project</h1>
+    <p class="dash-subtitle">Add one project you’re proud of.</p>
+  </div>
+
+  <div class="panel-card">
+    <form method="POST" class="form-wrap">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Save</button>
+        <a class="btn btn-ghost" href="{% url 'project_list' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

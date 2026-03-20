@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Edit Internship{% endblock %}
+
+{% block content %}
+
+<div class="topbar">
+  <h1 class="page-title" style="font-size:48px;">Edit Internship</h1>
+</div>
+
+<div class="divider"></div>
+
+<div class="card" style="max-width:700px;">
+
+  <p style="color: var(--muted); margin-bottom:25px; font-size:18px;">
+    Update details for <b>{{ internship.company_name }}</b>
+  </p>
+
+  <form method="POST">
+    {% csrf_token %}
+
+    <div class="form-group">
+      <label>Company name</label>
+      {{ form.company_name }}
+    </div>
+
+    <div class="form-group">
+      <label>Role</label>
+      {{ form.role }}
+    </div>
+
+    <div class="form-group">
+      <label>Location</label>
+      {{ form.location }}
+    </div>
+
+    <div class="form-group">
+      <label>Stipend</label>
+      {{ form.stipend }}
+    </div>
+
+    <div class="form-group">
+      <label>Applied date</label>
+      {{ form.applied_date }}
+    </div>
+
+    <div class="form-group">
+      <label>Status</label>
+      {{ form.status }}
+    </div>
+
+    <div style="margin-top:30px; display:flex; gap:16px; flex-wrap:wrap;">
+      <button type="submit" class="btn btn-primary">
+        ✔ Update Internship
+      </button>
+
+      <a href="{% url 'internship_list' %}" 
+         style="align-self:center; font-weight:800; color:var(--blue); text-decoration:none;">
+        ← Back to list
+      </a>
+    </div>
+
+  </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+{% block title %}My Internships{% endblock %}
+
+{% block content %}
+
+<style>
+  /* ✅ Scoped only to this page */
+  .intern-page{ width: min(980px, 92%); margin: 0 auto; padding: 10px 0 60px; }
+
+  .intern-topbar{
+    display:flex; align-items:flex-start; justify-content:space-between;
+    gap: 18px; flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .intern-title{
+    font-size: 64px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    margin: 0;
+    color: #1f2a37;
+    line-height: 1.05;
+  }
+
+  .intern-divider{
+    height: 2px;
+    background: rgba(0,0,0,.10);
+    border-radius: 99px;
+    margin: 18px 0 22px;
+  }
+
+  /* Controls (Search + selects) */
+  .intern-controls{
+    display:flex; gap: 12px; align-items:center; flex-wrap:wrap;
+    margin: 14px 0 22px;
+  }
+
+  .intern-search{
+    display:flex; align-items:center; gap:10px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.55);
+    border: 1px solid rgba(0,0,0,0.08);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    min-width: 320px;
+  }
+  .intern-search span{ opacity:.75; }
+  .intern-search input{
+    border:none; outline:none; background:transparent;
+    width: 100%;
+    font-size: 15px;
+  }
+
+  .intern-select select{
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.55);
+    border: 1px solid rgba(0,0,0,0.08);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    outline: none;
+    font-size: 15px;
+  }
+
+  .intern-btn{
+    padding: 12px 18px;
+    border-radius: 16px;
+    border: 1px solid rgba(0,0,0,0.08);
+    cursor: pointer;
+    font-weight: 700;
+    background: rgba(255,255,255,0.55);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    transition: transform .15s ease;
+    text-decoration:none;
+    display:inline-flex; align-items:center; gap:10px;
+  }
+  .intern-btn:hover{ transform: translateY(-1px); }
+
+  /* Add Internship button (matches earlier gradient style vibe) */
+  .intern-add{
+    border: none;
+    color: #fff;
+    background: linear-gradient(135deg, #3b82f6, #f97316);
+    box-shadow: 0 16px 40px rgba(0,0,0,.18);
+  }
+
+  /* ✅ The card UI (this is your “earlier” look) */
+  .intern-card{
+    background: rgba(255,255,255,0.92);
+    border-radius: 22px;
+    padding: 26px 28px;
+    box-shadow: 0 18px 60px rgba(0,0,0,0.10);
+    border: 1px solid rgba(0,0,0,0.06);
+    margin: 22px 0;
+  }
+
+  .intern-company{
+    font-size: 56px;
+    font-weight: 900;
+    margin: 0 0 14px;
+    color: #1f2a37;
+    letter-spacing: .3px;
+  }
+
+  .intern-row{
+    display:grid;
+    grid-template-columns: 120px 1fr;
+    gap: 18px;
+    margin: 10px 0;
+    align-items: baseline;
+  }
+
+  .intern-label{
+    font-weight: 900;
+    color: #111827;
+    font-size: 22px;
+  }
+
+  .intern-value{
+    font-size: 22px;
+    color: #1f2a37;
+  }
+
+  .intern-actions{
+    display:flex;
+    gap: 14px;
+    margin-top: 18px;
+  }
+
+  .intern-action{
+    padding: 12px 18px;
+    border-radius: 16px;
+    border: none;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration:none;
+    display:inline-flex; align-items:center; gap:10px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.10);
+    transition: transform .15s ease;
+  }
+  .intern-action:hover{ transform: translateY(-1px); }
+
+  .intern-edit{
+    background: #7fbdb6;
+    color: #fff;
+  }
+  .intern-delete{
+    background: #8b6b6b;
+    color: #fff;
+  }
+
+  /* Responsive */
+  @media (max-width: 700px){
+    .intern-title{ font-size: 44px; }
+    .intern-company{ font-size: 40px; }
+    .intern-row{ grid-template-columns: 90px 1fr; }
+    .intern-label, .intern-value{ font-size: 18px; }
+    .intern-search{ min-width: 100%; }
+  }
+</style>
+
+<div class="intern-page">
+
+  <div class="intern-topbar">
+    <h1 class="intern-title">My Internships</h1>
+    <a class="intern-btn intern-add" href="{% url 'add_internship' %}">➕ Add Internship</a>
+  </div>
+
+  <div class="intern-divider"></div>
+
+  <!-- ✅ Search + Filter + Sort (auto submit on select) -->
+  <form class="intern-controls" method="get" action="">
+    <div class="intern-search">
+      <span>🔎</span>
+      <input
+        type="text"
+        name="q"
+        placeholder="Search by company, role, location, status..."
+        value="{{ query|default_if_none:'' }}"
+      />
+    </div>
+
+    <div class="intern-select">
+      <select name="status" onchange="this.form.submit()">
+        <option value="">All Status</option>
+        <option value="Yet to join" {% if status_filter == "Yet to join" %}selected{% endif %}>Yet to join</option>
+        <option value="joined earlier" {% if status_filter == "joined earlier" %}selected{% endif %}>joined earlier</option>
+        <option value="Offer received" {% if status_filter == "Offer received" %}selected{% endif %}>Offer received</option>
+        <option value="Rejected" {% if status_filter == "Rejected" %}selected{% endif %}>Rejected</option>
+      </select>
+    </div>
+
+    <div class="intern-select">
+      <select name="sort" onchange="this.form.submit()">
+        <option value="">Newest</option>
+        <option value="oldest" {% if sort == "oldest" %}selected{% endif %}>Oldest</option>
+        <option value="stipend_high" {% if sort == "stipend_high" %}selected{% endif %}>Stipend: High → Low</option>
+        <option value="stipend_low" {% if sort == "stipend_low" %}selected{% endif %}>Stipend: Low → High</option>
+      </select>
+    </div>
+
+    <button class="intern-btn" type="submit">Apply</button>
+    <a class="intern-btn" href="{% url 'internship_list' %}">Reset</a>
+  </form>
+
+  {% for internship in internships %}
+    <div class="intern-card">
+      <div class="intern-company">{{ internship.company_name }}</div>
+
+      <div class="intern-row">
+        <div class="intern-label">Role:</div>
+        <div class="intern-value">{{ internship.role }}</div>
+      </div>
+
+      <div class="intern-row">
+        <div class="intern-label">Location:</div>
+        <div class="intern-value">{{ internship.location }}</div>
+      </div>
+
+      <div class="intern-row">
+        <div class="intern-label">Status:</div>
+        <div class="intern-value">{{ internship.status }}</div>
+      </div>
+
+      <div class="intern-actions">
+        <a class="intern-action intern-edit" href="{% url 'edit_internship' internship.id %}">✏️ Edit</a>
+        <a class="intern-action intern-delete" href="{% url 'delete_internship' internship.id %}">🗑 Delete</a>
+      </div>
+    </div>
+  {% empty %}
+    <p style="text-align:center;opacity:.7;margin-top:40px;font-weight:700;">No internships found.</p>
+  {% endfor %}
+
+</div>
+
+{% endblock %}

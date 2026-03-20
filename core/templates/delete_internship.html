@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Internship{% endblock %}
+
+{% block content %}
+
+<div class="topbar">
+  <div>
+    <h1 class="title">Delete Internship</h1>
+    <p class="subtitle">
+      You’re about to remove <b>{{ internship.company_name }}</b>. This can’t be undone.
+    </p>
+  </div>
+</div>
+
+<hr class="divider">
+
+<div class="card" style="padding: 28px;">
+  <h2 style="margin:0 0 10px 0; color: var(--text);">
+    Are you sure you want to delete <span style="color: var(--coral);">{{ internship.company_name }}</span>?
+  </h2>
+
+  <form method="POST" style="margin-top:18px;">
+    {% csrf_token %}
+
+    <button type="submit" class="btn btn-delete" style="padding: 12px 18px;">
+      🗑️ Yes, Delete
+    </button>
+
+    <a href="/" class="btn-link" style="margin-left:14px;">← Cancel</a>
+  </form>
+</div>
+
+{% endblock %}
