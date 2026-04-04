@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+{% block title %}Delete Goal{% endblock %}
+
+{% block content %}
+<style>
+  .dg-page{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    gap:24px;
+  }
+
+  .dg-page::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:-1;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(181,123,255,0.15), transparent 22%),
+      radial-gradient(circle at 86% 18%, rgba(110,231,255,0.08), transparent 18%),
+      radial-gradient(circle at 82% 82%, rgba(255,126,179,0.10), transparent 16%);
+    filter:blur(10px);
+    opacity:.82;
+  }
+
+  .dg-hero{
+    position:relative;
+    overflow:hidden;
+    border-radius:34px;
+    padding:34px 34px 30px;
+    background:
+      radial-gradient(circle at top left, rgba(255,255,255,.20), transparent 24%),
+      linear-gradient(135deg, rgba(109,120,238,.16), rgba(151,119,239,.16), rgba(240,130,170,.14)),
+      var(--card);
+    border:1px solid var(--border);
+    box-shadow:0 24px 46px var(--shadow);
+  }
+
+  .dg-hero::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image: radial-gradient(rgba(255,255,255,.10) 0.7px, transparent 0.7px);
+    background-size:18px 18px;
+    opacity:.16;
+    pointer-events:none;
+  }
+
+  .dg-hero-inner{
+    position:relative;
+    z-index:1;
+  }
+
+  .dg-kicker{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:16px;
+    color:var(--muted);
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+  }
+
+  .dg-kicker-line{
+    width:34px;
+    height:2px;
+    border-radius:999px;
+    background:linear-gradient(90deg, #ff8dbf, #ff6a88);
+    opacity:.75;
+  }
+
+  .dg-title{
+    margin:0;
+    max-width:760px;
+    font-size:66px;
+    line-height:.95;
+    letter-spacing:-0.065em;
+    font-weight:900;
+    color:var(--text);
+  }
+
+  .dg-title .grad{
+    background:linear-gradient(135deg, #ff98c2, #ff6a88 55%, #ff855f);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+
+  .dg-sub{
+    margin:18px 0 0;
+    max-width:760px;
+    color:var(--text-soft);
+    font-size:18px;
+    line-height:1.72;
+  }
+
+  .dg-card{
+    position:relative;
+    overflow:hidden;
+    border-radius:30px;
+    padding:28px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.05)),
+      var(--card);
+    border:1px solid rgba(255,95,143,.16);
+    box-shadow:0 18px 38px var(--shadow);
+  }
+
+  .dg-card::before{
+    content:"";
+    position:absolute;
+    left:0;
+    top:18px;
+    bottom:18px;
+    width:4px;
+    border-radius:0 4px 4px 0;
+    background:linear-gradient(180deg, #ff8dbf, #ff6a88);
+    box-shadow:0 0 18px rgba(255,106,136,.45);
+  }
+
+  .dg-card-title{
+    margin:0 0 18px;
+    font-size:44px;
+    line-height:.96;
+    letter-spacing:-0.045em;
+    font-weight:900;
+    color:var(--text);
+    word-break:break-word;
+  }
+
+  .dg-alert{
+    border-radius:22px;
+    padding:18px 20px;
+    background:rgba(255,91,162,.08);
+    border:1px solid rgba(255,91,162,.18);
+    color:var(--text);
+    font-size:16px;
+    line-height:1.75;
+    margin-bottom:22px;
+  }
+
+  .dg-alert strong{
+    color:#ff8dbf;
+    font-weight:900;
+  }
+
+  .dg-box{
+    border-radius:22px;
+    padding:18px 18px 16px;
+    background:rgba(255,255,255,.04);
+    border:1px solid var(--border);
+    margin-bottom:22px;
+  }
+
+  .dg-box-label{
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:10px;
+  }
+
+  .dg-box-value{
+    font-size:17px;
+    line-height:1.65;
+    color:var(--text);
+    font-weight:800;
+    word-break:break-word;
+  }
+
+  .dg-actions{
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+    margin-top:4px;
+  }
+
+  .dg-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    min-height:56px;
+    padding:0 24px;
+    border-radius:999px;
+    border:1px solid var(--border);
+    text-decoration:none;
+    font-size:15px;
+    font-weight:800;
+    transition:.2s ease;
+    white-space:nowrap;
+    cursor:pointer;
+  }
+
+  .dg-btn:hover{
+    transform:translateY(-2px);
+  }
+
+  .dg-btn-danger{
+    color:#fff;
+    background:linear-gradient(135deg, #ff7aa8, #ff5f8f);
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow:
+      0 16px 32px rgba(255,95,143,.22),
+      inset 0 1px 0 rgba(255,255,255,.14);
+  }
+
+  .dg-btn-secondary{
+    color:var(--text);
+    background:rgba(255,255,255,.06);
+    backdrop-filter:blur(10px);
+  }
+
+  html[data-theme="dark"] .dg-hero{
+    background:
+      radial-gradient(circle at top left, rgba(255,255,255,.08), transparent 24%),
+      linear-gradient(135deg, rgba(109,120,238,.18), rgba(151,119,239,.18), rgba(240,130,170,.14)),
+      rgba(255,255,255,.03);
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow:
+      0 34px 66px rgba(0,0,0,.45),
+      inset 0 1px 0 rgba(255,255,255,.03);
+  }
+
+  html[data-theme="dark"] .dg-card{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)),
+      rgba(255,255,255,.02);
+    border:1px solid rgba(255,95,143,.16);
+    box-shadow:
+      0 22px 46px rgba(0,0,0,.40),
+      inset 0 1px 0 rgba(255,255,255,.03);
+  }
+
+  html[data-theme="dark"] .dg-box{
+    background:rgba(255,255,255,.02);
+    border-color:rgba(255,255,255,.08);
+  }
+
+  html[data-theme="light"] .dg-hero{
+    background:
+      radial-gradient(circle at top left, rgba(255,255,255,.55), transparent 24%),
+      linear-gradient(135deg, rgba(255,188,214,.26), rgba(255,143,195,.20), rgba(255,174,211,.18)),
+      var(--card);
+  }
+
+  html[data-theme="light"] .dg-title{
+    color:#1f2438;
+  }
+
+  html[data-theme="light"] .dg-sub{
+    color:#5f6883;
+  }
+
+  html[data-theme="light"] .dg-card{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.68), rgba(255,255,255,.44)),
+      var(--card);
+    border:1px solid rgba(255,95,143,.14);
+    box-shadow:0 20px 40px rgba(111,86,155,.08);
+  }
+
+  html[data-theme="light"] .dg-box{
+    background:rgba(255,255,255,.70);
+    border-color:rgba(110,100,150,.12);
+  }
+
+  @media (max-width: 1100px){
+    .dg-title{ font-size:52px; }
+  }
+
+  @media (max-width: 860px){
+    .dg-title{ font-size:40px; }
+    .dg-card-title{ font-size:34px; }
+  }
+</style>
+
+<div class="dg-page">
+  <section class="dg-hero">
+    <div class="dg-hero-inner">
+      <div class="dg-kicker">
+        <span class="dg-kicker-line"></span>
+        <span>Goal Removal</span>
+      </div>
+      <h1 class="dg-title">Delete <span class="grad">goal</span></h1>
+      <p class="dg-sub">
+        Remove a goal from your tracker carefully. This action is permanent and cannot be undone later.
+      </p>
+    </div>
+  </section>
+
+  <section class="dg-card">
+    <h2 class="dg-card-title">{{ goal.title }}</h2>
+
+    <div class="dg-alert">
+      You are about to permanently delete <strong>{{ goal.title }}</strong> from your goals tracker.
+      Please confirm only if you are sure.
+    </div>
+
+    <div class="dg-box">
+      <div class="dg-box-label">Target Date</div>
+      <div class="dg-box-value">
+        {% if goal.target_date %}
+          {{ goal.target_date|date:"F d, Y" }}
+        {% else %}
+          No target date set
+        {% endif %}
+      </div>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="dg-actions">
+        <button type="submit" class="dg-btn dg-btn-danger">🗑 Delete Permanently</button>
+        <a href="{% url 'goals' %}" class="dg-btn dg-btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

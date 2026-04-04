@@ -17,3 +17,5 @@ from .models import  Streak
 admin.site.register(Streak)
 from .models import Reminder
 admin.site.register(Reminder)
+from .models import Goal
+admin.site.register(Goal)

@@ -5,9 +5,17 @@ from django.contrib.auth.forms import UserCreationForm
 from django.db.models import Q, Avg
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
+from datetime import timedelta
 
-from .models import Internship, Project, Streak, Reminder
-from .forms import InternshipForm, ProjectForm, ReminderForm
+
+
+from datetime import date, timedelta
+from django.contrib import messages
+from django.shortcuts import render, redirect
+from .models import Streak
+
+from .models import Internship, Project, Streak, Reminder, Goal
+from .forms import InternshipForm, ProjectForm, ReminderForm, GoalForm
 
 
 
@@ -18,8 +26,7 @@ from .forms import InternshipForm, ProjectForm, ReminderForm
 def internship_list(request):
     internships = Internship.objects.filter(user=request.user)
 
-    # Search
-    query = request.GET.get("q", "").strip()
+    query = request.GET.get("q")
     if query:
         internships = internships.filter(
             Q(company_name__icontains=query) |
@@ -28,13 +35,11 @@ def internship_list(request):
             Q(status__icontains=query)
         )
 
-    # Filter by status
-    status_filter = request.GET.get("status", "").strip()
+    status_filter = request.GET.get("status")
     if status_filter:
         internships = internships.filter(status=status_filter)
 
-    # Sort
-    sort = request.GET.get("sort", "").strip()
+    sort = request.GET.get("sort")
     if sort == "oldest":
         internships = internships.order_by("id")
     elif sort == "stipend_high":
@@ -44,11 +49,22 @@ def internship_list(request):
     else:
         internships = internships.order_by("-id")
 
+    all_internships = Internship.objects.filter(user=request.user)
+
+    internships_total = all_internships.count()
+    offer_received_count = all_internships.filter(status="offer_received").count()
+    joined_count = all_internships.filter(status="joined").count()
+    rejected_count = all_internships.filter(status="rejected").count()
+
     context = {
         "internships": internships,
         "query": query,
         "status_filter": status_filter,
         "sort": sort,
+        "internships_total": internships_total,
+        "offer_received_count": offer_received_count,
+        "joined_count": joined_count,
+        "rejected_count": rejected_count,
     }
     return render(request, "internship_list.html", context)
 
@@ -107,103 +123,89 @@ def delete_internship(request, pk):
 
     if request.method == "POST":
         internship.delete()
-        messages.success(request, "Internship deleted successfully 🗑️")
+        messages.success(request, "Internship deleted successfully 🗑")
         return redirect("internship_list")
 
-    return render(
-        request,
-        "delete_internship.html",
-        {
-            "internship": internship,
-        },
-    )
+    return render(request, "delete_internship.html", {"internship": internship})
 
 
 # =========================
 # DASHBOARD
 # =========================
+from datetime import timedelta
+from django.utils import timezone
+from django.db.models import Avg
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render
+
+from .models import Internship, Project, Streak, Reminder, Goal
+
 
 @login_required
 def dashboard_view(request):
-    internships_qs = Internship.objects.filter(user=request.user)
-    projects_qs = Project.objects.filter(user=request.user)
-    reminders_qs = Reminder.objects.filter(user=request.user)
+    today = timezone.localdate()
 
-    # =========================
-    # Internship stats
-    # =========================
-    total_internships = internships_qs.count()
-    yet_to_join = internships_qs.filter(status__iexact="Yet to join").count()
-    offer_received = internships_qs.filter(status__iexact="Offer received").count()
-    joined = internships_qs.filter(status__iexact="joined earlier").count()
-    rejected = internships_qs.filter(status__iexact="Rejected").count()
+    internships = Internship.objects.filter(user=request.user)
+    projects = Project.objects.filter(user=request.user)
+    reminders = Reminder.objects.filter(user=request.user)
+    goals = Goal.objects.filter(user=request.user)
 
-    avg_stipend = internships_qs.aggregate(a=Avg("stipend"))["a"] or 0
-    recent_internships = internships_qs.order_by("-id")[:6]
+    total_internships = internships.count()
+    projects_total = projects.count()
 
-    # =========================
-    # Project stats
-    # =========================
-    projects_total = projects_qs.count()
-    projects_completed = projects_qs.filter(status="completed").count()
-    projects_in_progress = projects_qs.filter(status="in_progress").count()
-    recent_projects = projects_qs.order_by("-created_at")[:5]
+    projects_completed = projects.filter(status="completed").count()
+    projects_in_progress = projects.filter(status="in_progress").count()
 
-    # =========================
-    # Streak
-    # =========================
+    pending_reminders = reminders.filter(is_completed=False)
+    reminders_total = pending_reminders.count()
+    today_reminders = pending_reminders.filter(reminder_date=today)
+
+    completed_goals = goals.filter(is_completed=True).count()
+    pending_goals = goals.filter(is_completed=False).count()
+
+    avg_stipend = internships.aggregate(avg=Avg("stipend"))["avg"] or 0
+
     streak_obj, created = Streak.objects.get_or_create(user=request.user)
     streak_current = streak_obj.current_streak
     streak_best = streak_obj.best_streak
 
-    # =========================
-    # Reminders
-    # =========================
-    today = timezone.localdate()
-    reminders_total = reminders_qs.filter(is_completed=False).count()
-    upcoming_reminders = reminders_qs.filter(
-        is_completed=False,
-        reminder_date__gte=today
-    ).order_by("reminder_date", "reminder_time")[:5]
+    recent_internships = internships.order_by("-id")[:4]
+    recent_goals = goals.order_by("-id")[:2]
+    upcoming_reminders = pending_reminders.order_by("reminder_date", "reminder_time")[:3]
+
+    internship_success_rate = 0
+    if total_internships > 0:
+        success_count = internships.filter(status__in=["offer_received", "joined"]).count()
+        internship_success_rate = round((success_count / total_internships) * 100)
+
+    project_completion_rate = 0
+    if projects_total > 0:
+        project_completion_rate = round((projects_completed / projects_total) * 100)
+
+    goals_completion_rate = 0
+    total_goals = goals.count()
+    if total_goals > 0:
+        goals_completion_rate = round((completed_goals / total_goals) * 100)
 
     context = {
         "total_internships": total_internships,
-        "yet_to_join": yet_to_join,
-        "offer_received": offer_received,
-        "joined": joined,
-        "rejected": rejected,
-        "avg_stipend": avg_stipend,
-        "recent_internships": recent_internships,
-
         "projects_total": projects_total,
         "projects_completed": projects_completed,
         "projects_in_progress": projects_in_progress,
-        "recent_projects": recent_projects,
-
+        "reminders_total": reminders_total,
+        "today_reminders": today_reminders,
+        "pending_goals": pending_goals,
+        "completed_goals": completed_goals,
+        "avg_stipend": int(avg_stipend) if avg_stipend else 0,
         "streak_current": streak_current,
         "streak_best": streak_best,
-
-        "reminders_total": reminders_total,
+        "recent_internships": recent_internships,
+        "recent_goals": recent_goals,
         "upcoming_reminders": upcoming_reminders,
-
-        # optional aliases for older template compatibility
-        "streak_days": streak_current,
-        "best_streak": streak_best,
-        "total_projects": projects_total,
-        "completed_projects": projects_completed,
-        "reminders_count": reminders_total,
-
-        "count_joined": joined,
-        "count_yet_to_join": yet_to_join,
-        "count_offer": offer_received,
-        "count_rejected": rejected,
-
-        "joined_count": joined,
-        "yet_to_join_count": yet_to_join,
-        "offer_count": offer_received,
-        "rejected_count": rejected,
+        "internship_success_rate": internship_success_rate,
+        "project_completion_rate": project_completion_rate,
+        "goals_completion_rate": goals_completion_rate,
     }
-
     return render(request, "dashboard.html", context)
 
 # =========================
@@ -215,6 +217,10 @@ def signup_view(request):
 
     if request.method == "POST":
         form = UserCreationForm(request.POST)
+        form.fields["username"].widget.attrs.update({"class": "auth-input"})
+        form.fields["password1"].widget.attrs.update({"class": "auth-input"})
+        form.fields["password2"].widget.attrs.update({"class": "auth-input"})
+
         if form.is_valid():
             user = form.save()
             login(request, user)
@@ -222,6 +228,9 @@ def signup_view(request):
             return redirect("internship_list")
     else:
         form = UserCreationForm()
+        form.fields["username"].widget.attrs.update({"class": "auth-input"})
+        form.fields["password1"].widget.attrs.update({"class": "auth-input"})
+        form.fields["password2"].widget.attrs.update({"class": "auth-input"})
 
     return render(request, "signup.html", {"form": form})
 
@@ -266,17 +275,32 @@ def logout_view(request):
 def project_list(request):
     projects = Project.objects.filter(user=request.user).order_by("-created_at")
 
-    projects_total = projects.count()
-    projects_completed = projects.filter(status="completed").count()
-    projects_in_progress = projects.filter(status="in_progress").count()
+    query = request.GET.get("q")
+    if query:
+        projects = projects.filter(
+            Q(title__icontains=query) |
+            Q(tech_stack__icontains=query) |
+            Q(notes__icontains=query)
+        )
+
+    current_status = request.GET.get("status")
+    if current_status:
+        projects = projects.filter(status=current_status)
+
+    all_projects = Project.objects.filter(user=request.user)
+
+    projects_total = all_projects.count()
+    projects_completed = all_projects.filter(status="completed").count()
+    projects_in_progress = all_projects.filter(status="in_progress").count()
 
     context = {
         "projects": projects,
         "projects_total": projects_total,
         "projects_completed": projects_completed,
         "projects_in_progress": projects_in_progress,
+        "query": query,
+        "current_status": current_status,
     }
-
     return render(request, "project_list.html", context)
 
 
@@ -334,54 +358,44 @@ def delete_project(request, pk):
 
     if request.method == "POST":
         project.delete()
-        messages.success(request, "Project deleted successfully 🗑️")
+        messages.success(request, "Project deleted successfully 🗑")
         return redirect("project_list")
 
-    return render(
-        request,
-        "delete_project.html",
-        {
-            "project": project,
-        },
-    )
+    return render(request, "delete_project.html", {"project": project})
 
 @login_required
 def streak_view(request):
-    streak, created = Streak.objects.get_or_create(user=request.user)
-
     today = timezone.localdate()
-    message = ""
+    streak_obj, created = Streak.objects.get_or_create(user=request.user)
+
+    checked_in_today = streak_obj.last_check_in == today
 
     if request.method == "POST":
-        if streak.last_check_in == today:
-            message = "You already checked in today ✅"
+        if streak_obj.last_check_in == today:
+            messages.info(request, "You already checked in today ✅")
+            return redirect("streak")
 
-        elif streak.last_check_in == today - timedelta(days=1):
-            streak.current_streak += 1
-            streak.last_check_in = today
-
-            if streak.current_streak > streak.best_streak:
-                streak.best_streak = streak.current_streak
-
-            streak.save()
-            message = "Great job! Your streak increased 🔥"
-
+        if streak_obj.last_check_in == today - timedelta(days=1):
+            streak_obj.current_streak += 1
+        elif streak_obj.last_check_in == today:
+            pass
         else:
-            streak.current_streak = 1
-            streak.last_check_in = today
+            streak_obj.current_streak = 1
 
-            if streak.current_streak > streak.best_streak:
-                streak.best_streak = streak.current_streak
+        if streak_obj.current_streak > streak_obj.best_streak:
+            streak_obj.best_streak = streak_obj.current_streak
 
-            streak.save()
-            message = "New streak started today 🚀"
+        streak_obj.last_check_in = today
+        streak_obj.save()
+
+        messages.success(request, "Checked in successfully 🔥")
+        return redirect("streak")
 
     context = {
-        "streak_current": streak.current_streak,
-        "streak_best": streak.best_streak,
-        "last_check_in": streak.last_check_in,
-        "message": message,
-        "checked_in_today": streak.last_check_in == today,
+        "current_streak": streak_obj.current_streak,
+        "best_streak": streak_obj.best_streak,
+        "last_check_in": streak_obj.last_check_in,
+        "checked_in_today": checked_in_today,
     }
     return render(request, "streak.html", context)
 
@@ -389,21 +403,33 @@ def streak_view(request):
 
 
 
+
+
 @login_required
 def reminders_view(request):
-    reminders = Reminder.objects.filter(user=request.user).order_by("is_completed", "reminder_date", "reminder_time")
-
     today = timezone.localdate()
-    reminders_total = reminders.filter(is_completed=False).count()
-    completed_total = reminders.filter(is_completed=True).count()
-    today_reminders = reminders.filter(reminder_date=today, is_completed=False).count()
+
+    reminders = Reminder.objects.filter(user=request.user).order_by(
+        "is_completed", "reminder_date", "reminder_time", "-id"
+    )
+
+    pending_reminders = reminders.filter(is_completed=False)
+    completed_reminders = reminders.filter(is_completed=True)
+
+    today_reminders = pending_reminders.filter(reminder_date=today)
+    overdue_total = pending_reminders.filter(reminder_date__lt=today).count()
+    upcoming_count = pending_reminders.filter(
+        reminder_date__gte=today,
+        reminder_date__lte=today + timedelta(days=7)
+    ).count()
 
     context = {
         "reminders": reminders,
-        "reminders_total": reminders_total,
-        "completed_total": completed_total,
+        "reminders_total": pending_reminders.count(),
+        "completed_total": completed_reminders.count(),
         "today_reminders": today_reminders,
-        "today": today,
+        "overdue_total": overdue_total,
+        "upcoming_count": upcoming_count,
     }
     return render(request, "reminders.html", context)
 
@@ -448,3 +474,74 @@ def delete_reminder(request, pk):
         return redirect("reminders")
 
     return render(request, "delete_reminder.html", {"reminder": reminder})
+
+
+
+
+@login_required
+def goals_view(request):
+    goals = Goal.objects.filter(user=request.user).order_by("is_completed", "target_date", "-created_at")
+
+    total_goals = goals.count()
+    completed_goals = goals.filter(is_completed=True).count()
+    pending_goals = goals.filter(is_completed=False).count()
+
+    context = {
+        "goals": goals,
+        "total_goals": total_goals,
+        "completed_goals": completed_goals,
+        "pending_goals": pending_goals,
+    }
+    return render(request, "goals.html", context)
+
+
+@login_required
+def add_goal(request):
+    if request.method == "POST":
+        form = GoalForm(request.POST)
+        if form.is_valid():
+            goal = form.save(commit=False)
+            goal.user = request.user
+            goal.save()
+            messages.success(request, "Goal added successfully 🎯")
+            return redirect("goals")
+    else:
+        form = GoalForm()
+
+    return render(request, "add_goal.html", {"form": form})
+
+
+@login_required
+def toggle_goal(request, pk):
+    goal = get_object_or_404(Goal, pk=pk, user=request.user)
+    goal.is_completed = not goal.is_completed
+    goal.save()
+
+    if goal.is_completed:
+        messages.success(request, "Goal marked as completed ✅")
+    else:
+        messages.success(request, "Goal marked as pending again ↩️")
+
+    return redirect("goals")
+
+
+@login_required
+def delete_goal(request, pk):
+    goal = get_object_or_404(Goal, pk=pk, user=request.user)
+
+    if request.method == "POST":
+        goal.delete()
+        messages.success(request, "Goal deleted successfully 🗑")
+        return redirect("goals")
+
+    return render(request, "delete_goal.html", {"goal": goal})
+
+
+
+
+
+
+
+
+
+

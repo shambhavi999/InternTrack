@@ -119,5 +119,17 @@ STATIC_URL = 'static/'
 
 # Authentication Redirect Settings
 LOGIN_URL = "login"
-LOGIN_REDIRECT_URL = "internship_list"
+LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "login"
+
+
+
+STATIC_URL = '/static/'
+
+STATICFILES_DIRS = [
+    BASE_DIR / "app" / "static"
+]
+
+
+ALLOWED_HOSTS = ["*"]  # temporary
+STATIC_ROOT = BASE_DIR / "staticfiles"

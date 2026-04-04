@@ -2,234 +2,910 @@
 {% block title %}My Internships{% endblock %}
 
 {% block content %}
-
 <style>
-  /* ✅ Scoped only to this page */
-  .intern-page{ width: min(980px, 92%); margin: 0 auto; padding: 10px 0 60px; }
-
-  .intern-topbar{
-    display:flex; align-items:flex-start; justify-content:space-between;
-    gap: 18px; flex-wrap: wrap;
-    margin-top: 10px;
-  }
-
-  .intern-title{
-    font-size: 64px;
-    font-weight: 900;
-    letter-spacing: 0.5px;
-    margin: 0;
-    color: #1f2a37;
-    line-height: 1.05;
-  }
-
-  .intern-divider{
-    height: 2px;
-    background: rgba(0,0,0,.10);
-    border-radius: 99px;
-    margin: 18px 0 22px;
-  }
-
-  /* Controls (Search + selects) */
-  .intern-controls{
-    display:flex; gap: 12px; align-items:center; flex-wrap:wrap;
-    margin: 14px 0 22px;
-  }
-
-  .intern-search{
-    display:flex; align-items:center; gap:10px;
-    padding: 12px 14px;
-    border-radius: 16px;
-    background: rgba(255,255,255,0.55);
-    border: 1px solid rgba(0,0,0,0.08);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
-    min-width: 320px;
-  }
-  .intern-search span{ opacity:.75; }
-  .intern-search input{
-    border:none; outline:none; background:transparent;
-    width: 100%;
-    font-size: 15px;
-  }
-
-  .intern-select select{
-    padding: 12px 14px;
-    border-radius: 16px;
-    background: rgba(255,255,255,0.55);
-    border: 1px solid rgba(0,0,0,0.08);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
-    outline: none;
-    font-size: 15px;
-  }
-
-  .intern-btn{
-    padding: 12px 18px;
-    border-radius: 16px;
-    border: 1px solid rgba(0,0,0,0.08);
-    cursor: pointer;
-    font-weight: 700;
-    background: rgba(255,255,255,0.55);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
-    transition: transform .15s ease;
-    text-decoration:none;
-    display:inline-flex; align-items:center; gap:10px;
-  }
-  .intern-btn:hover{ transform: translateY(-1px); }
-
-  /* Add Internship button (matches earlier gradient style vibe) */
-  .intern-add{
-    border: none;
-    color: #fff;
-    background: linear-gradient(135deg, #3b82f6, #f97316);
-    box-shadow: 0 16px 40px rgba(0,0,0,.18);
-  }
-
-  /* ✅ The card UI (this is your “earlier” look) */
-  .intern-card{
-    background: rgba(255,255,255,0.92);
-    border-radius: 22px;
-    padding: 26px 28px;
-    box-shadow: 0 18px 60px rgba(0,0,0,0.10);
-    border: 1px solid rgba(0,0,0,0.06);
-    margin: 22px 0;
-  }
-
-  .intern-company{
-    font-size: 56px;
-    font-weight: 900;
-    margin: 0 0 14px;
-    color: #1f2a37;
-    letter-spacing: .3px;
-  }
-
-  .intern-row{
-    display:grid;
-    grid-template-columns: 120px 1fr;
-    gap: 18px;
-    margin: 10px 0;
-    align-items: baseline;
-  }
-
-  .intern-label{
-    font-weight: 900;
-    color: #111827;
-    font-size: 22px;
-  }
-
-  .intern-value{
-    font-size: 22px;
-    color: #1f2a37;
-  }
-
-  .intern-actions{
+  .ip-page{
+    position:relative;
     display:flex;
-    gap: 14px;
-    margin-top: 18px;
+    flex-direction:column;
+    gap:22px;
   }
 
-  .intern-action{
-    padding: 12px 18px;
-    border-radius: 16px;
-    border: none;
-    font-weight: 800;
-    cursor: pointer;
+  .ip-page::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:-1;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(181,123,255,0.15), transparent 23%),
+      radial-gradient(circle at 82% 18%, rgba(110,231,255,0.08), transparent 18%),
+      radial-gradient(circle at 84% 82%, rgba(255,126,179,0.10), transparent 18%);
+    filter:blur(10px);
+    opacity:.82;
+  }
+
+  /* ================= HERO ================= */
+  .ip-hero{
+    position:relative;
+    overflow:hidden;
+    border-radius:34px;
+    padding:34px 34px 30px;
+    background:
+      radial-gradient(circle at top left, rgba(255,255,255,.20), transparent 24%),
+      linear-gradient(135deg, rgba(109,120,238,.16), rgba(151,119,239,.16), rgba(240,130,170,.14)),
+      var(--card);
+    border:1px solid var(--border);
+    box-shadow:0 24px 46px var(--shadow);
+  }
+
+  .ip-hero::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image: radial-gradient(rgba(255,255,255,.10) 0.7px, transparent 0.7px);
+    background-size:18px 18px;
+    opacity:.16;
+    pointer-events:none;
+  }
+
+  .ip-hero::after{
+    content:"";
+    position:absolute;
+    right:58px;
+    top:50%;
+    transform:translateY(-50%);
+    width:184px;
+    height:184px;
+    border-radius:50%;
+    background:
+      radial-gradient(circle at 35% 28%, rgba(255,255,255,.56), rgba(255,255,255,.10) 24%, transparent 26%),
+      radial-gradient(circle at 38% 34%, rgba(255,255,255,.14), transparent 46%),
+      linear-gradient(145deg, rgba(189,132,255,.78), rgba(255,126,179,.45) 48%, rgba(42,16,67,.72));
+    box-shadow:
+      inset -18px -24px 50px rgba(22,10,46,.58),
+      0 28px 48px rgba(0,0,0,.18);
+    opacity:.92;
+    pointer-events:none;
+  }
+
+  .ip-hero-inner{
+    position:relative;
+    z-index:1;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:18px;
+  }
+
+  .ip-kicker{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:16px;
+    color:var(--muted);
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+  }
+
+  .ip-kicker-line{
+    width:34px;
+    height:2px;
+    border-radius:999px;
+    background:linear-gradient(90deg, #b57bff, #6ee7ff);
+    opacity:.65;
+  }
+
+  .ip-title{
+    margin:0;
+    max-width:760px;
+    font-size:78px;
+    line-height:.92;
+    letter-spacing:-0.065em;
+    font-weight:900;
+    color:var(--text);
+  }
+
+  .ip-title .grad{
+    background:linear-gradient(135deg, #8f73ff, #c96cf6 50%, #ff67c5);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+
+  .ip-sub{
+    margin:18px 0 0;
+    max-width:720px;
+    color:var(--text-soft);
+    font-size:18px;
+    line-height:1.72;
+  }
+
+  .ip-hero-actions{
+    margin-top:26px;
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .ip-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    min-height:56px;
+    padding:0 24px;
+    border-radius:999px;
+    border:1px solid var(--border);
     text-decoration:none;
-    display:inline-flex; align-items:center; gap:10px;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.10);
-    transition: transform .15s ease;
-  }
-  .intern-action:hover{ transform: translateY(-1px); }
-
-  .intern-edit{
-    background: #7fbdb6;
-    color: #fff;
-  }
-  .intern-delete{
-    background: #8b6b6b;
-    color: #fff;
+    font-size:15px;
+    font-weight:800;
+    transition:.2s ease;
+    white-space:nowrap;
   }
 
-  /* Responsive */
-  @media (max-width: 700px){
-    .intern-title{ font-size: 44px; }
-    .intern-company{ font-size: 40px; }
-    .intern-row{ grid-template-columns: 90px 1fr; }
-    .intern-label, .intern-value{ font-size: 18px; }
-    .intern-search{ min-width: 100%; }
+  .ip-btn:hover{ transform:translateY(-2px); }
+
+  .ip-btn-primary{
+    color:#fff;
+    background:linear-gradient(135deg, #8f73ff, #ff67c5);
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow:
+      0 16px 32px rgba(181,123,255,.28),
+      inset 0 1px 0 rgba(255,255,255,.14);
+  }
+
+  .ip-btn-secondary{
+    color:var(--text);
+    background:rgba(255,255,255,.06);
+    backdrop-filter:blur(10px);
+  }
+
+  .ip-btn-secondary:hover{
+    background:rgba(255,255,255,.10);
+    border-color:var(--border-strong);
+  }
+
+  /* ================= STATS ================= */
+  .ip-stats{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:16px;
+  }
+
+  .ip-stat{
+    position:relative;
+    overflow:hidden;
+    min-height:176px;
+    border-radius:28px;
+    padding:24px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.05)),
+      var(--card);
+    border:1px solid var(--border);
+    box-shadow:0 18px 38px var(--shadow);
+    transition:.22s ease;
+  }
+
+  .ip-stat:hover{
+    transform:translateY(-4px);
+    border-color:var(--border-strong);
+    box-shadow:0 28px 46px var(--shadow-strong);
+  }
+
+  .ip-stat::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    height:1px;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.14), transparent);
+  }
+
+  .ip-stat::after{
+    content:"";
+    position:absolute;
+    top:-36px;
+    right:-36px;
+    width:110px;
+    height:110px;
+    border-radius:50%;
+    filter:blur(18px);
+    opacity:.22;
+  }
+
+  .ip-stat.s1::after{ background:#9e78ff; }
+  .ip-stat.s2::after{ background:#ffd05f; }
+  .ip-stat.s3::after{ background:#18f1c2; }
+  .ip-stat.s4::after{ background:#ff67c5; }
+
+  .ip-stat-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:12px;
+    margin-bottom:16px;
+  }
+
+  .ip-stat-label{
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.20em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+
+  .ip-stat-icon{
+    width:52px;
+    height:52px;
+    border-radius:18px;
+    display:grid;
+    place-items:center;
+    font-size:25px;
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.06);
+  }
+
+  .ip-stat-value{
+    margin:0 0 10px;
+    font-size:58px;
+    line-height:.95;
+    font-weight:900;
+    letter-spacing:-0.04em;
+  }
+
+  .ip-stat.s1 .ip-stat-value{
+    background:linear-gradient(135deg, #9e78ff, #d86cff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+  .ip-stat.s2 .ip-stat-value{
+    background:linear-gradient(135deg, #ffd05f, #ff9c39);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+  .ip-stat.s3 .ip-stat-value{
+    background:linear-gradient(135deg, #1effc2, #00dca9);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+  .ip-stat.s4 .ip-stat-value{
+    background:linear-gradient(135deg, #ff7dd2, #ff58a9);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+
+  .ip-stat-sub{
+    font-size:14px;
+    line-height:1.65;
+    color:var(--text-soft);
+  }
+
+  /* ================= FILTER BAR ================= */
+  .ip-filter-card{
+    border-radius:30px;
+    padding:22px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.05)),
+      var(--card);
+    border:1px solid var(--border);
+    box-shadow:0 18px 38px var(--shadow);
+  }
+
+  .ip-filter-form{
+    display:grid;
+    grid-template-columns:minmax(280px, 1.5fr) 230px 230px auto auto;
+    gap:14px;
+    align-items:center;
+  }
+
+  .ip-search,
+  .ip-select{
+    width:100%;
+    min-height:58px;
+    border-radius:18px;
+    border:1px solid var(--border);
+    background:rgba(255,255,255,.05);
+    color:var(--text);
+    padding:0 18px;
+    font-size:15px;
+    outline:none;
+  }
+
+  .ip-search:focus,
+  .ip-select:focus{
+    border-color:rgba(109,120,238,.42);
+    box-shadow:0 0 0 3px rgba(109,120,238,.10);
+  }
+
+  .ip-filter-btn{
+    min-height:56px;
+    padding:0 22px;
+    border:none;
+    border-radius:16px;
+    font-size:15px;
+    font-weight:900;
+    cursor:pointer;
+    transition:.2s ease;
+    white-space:nowrap;
+  }
+
+  .ip-filter-btn.apply{
+    color:#fff;
+    background:linear-gradient(135deg, #8f73ff, #ff67c5);
+    box-shadow:0 12px 28px rgba(181,123,255,.22);
+  }
+
+  .ip-filter-btn.reset{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+    color:var(--text);
+    background:rgba(255,255,255,.06);
+    border:1px solid var(--border);
+  }
+
+  /* ================= LIST ================= */
+  .ip-list{
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+
+  .ip-card{
+    position:relative;
+    overflow:hidden;
+    border-radius:30px;
+    padding:26px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.05)),
+      var(--card);
+    border:1px solid var(--border);
+    box-shadow:0 18px 38px var(--shadow);
+    transition:.22s ease;
+  }
+
+  .ip-card:hover{
+    transform:translateY(-4px);
+    border-color:var(--border-strong);
+    box-shadow:0 28px 46px var(--shadow-strong);
+  }
+
+  .ip-card::before{
+    content:"";
+    position:absolute;
+    left:0;
+    top:18px;
+    bottom:18px;
+    width:4px;
+    border-radius:0 4px 4px 0;
+    background:var(--intern-accent, #b57bff);
+    box-shadow:0 0 18px var(--intern-accent, #b57bff);
+  }
+
+  .ip-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:18px;
+    margin-bottom:18px;
+  }
+
+  .ip-company{
+    display:flex;
+    align-items:flex-start;
+    gap:16px;
+    min-width:0;
+    flex:1;
+  }
+
+  .ip-logo{
+    width:64px;
+    height:64px;
+    border-radius:20px;
+    flex-shrink:0;
+    display:grid;
+    place-items:center;
+    font-size:28px;
+    font-weight:900;
+    color:#fff;
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.06);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  }
+
+  .ip-company-name{
+    font-size:40px;
+    line-height:1;
+    font-weight:900;
+    letter-spacing:-0.04em;
+    color:var(--text);
+    margin:0 0 10px;
+  }
+
+  .ip-role-line{
+    font-size:16px;
+    line-height:1.7;
+    color:var(--text-soft);
+  }
+
+  .ip-role-line b{
+    color:var(--text);
+    font-weight:900;
+    margin-right:6px;
+  }
+
+  .ip-actions{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+  }
+
+  .ip-action-btn{
+    min-height:52px;
+    padding:0 20px;
+    border-radius:18px;
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    font-size:15px;
+    font-weight:900;
+    transition:.2s ease;
+    white-space:nowrap;
+  }
+
+  .ip-action-btn:hover{
+    transform:translateY(-2px);
+  }
+
+  .ip-action-btn.edit{
+    color:#fff;
+    background:linear-gradient(135deg, #8f73ff, #ff67c5);
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow:0 12px 26px rgba(181,123,255,.22);
+  }
+
+  .ip-action-btn.delete{
+    color:#ff8dbf;
+    background:rgba(255,91,162,.08);
+    border:1px solid rgba(255,91,162,.22);
+    box-shadow:0 10px 22px rgba(255,91,162,.10);
+  }
+
+  .ip-action-btn.delete:hover{
+    background:rgba(255,91,162,.12);
+    color:#ff6fb0;
+  }
+
+  .ip-meta-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:14px;
+    margin:8px 0 20px;
+  }
+
+  .ip-meta-card{
+    border-radius:22px;
+    padding:18px 18px 16px;
+    background:rgba(255,255,255,.04);
+    border:1px solid var(--border);
+  }
+
+  .ip-meta-label{
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:10px;
+  }
+
+  .ip-meta-value{
+    font-size:17px;
+    font-weight:800;
+    line-height:1.5;
+    color:var(--text);
+    word-break:break-word;
+  }
+
+  .ip-bottom{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    padding-top:16px;
+    border-top:1px solid var(--border);
+    flex-wrap:wrap;
+  }
+
+  .ip-status-wrap{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .ip-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:38px;
+    padding:0 16px;
+    border-radius:999px;
+    font-size:14px;
+    font-weight:900;
+    letter-spacing:-0.01em;
+    border:1px solid transparent;
+    white-space:nowrap;
+  }
+
+  .ip-badge.accepted{
+    color:#ffe18a;
+    background:rgba(255,200,87,.12);
+    border-color:rgba(255,200,87,.22);
+  }
+
+  .ip-badge.joined{
+    color:#4ff0c0;
+    background:rgba(24,241,194,.12);
+    border-color:rgba(24,241,194,.22);
+  }
+
+  .ip-badge.pending{
+    color:#cba8ff;
+    background:rgba(158,120,255,.12);
+    border-color:rgba(158,120,255,.22);
+  }
+
+  .ip-badge.rejected{
+    color:#ff83c8;
+    background:rgba(255,103,197,.12);
+    border-color:rgba(255,103,197,.22);
+  }
+
+  .ip-added{
+    color:var(--text-soft);
+    font-size:14px;
+    line-height:1.6;
+  }
+
+  /* ================= EMPTY ================= */
+  .ip-empty{
+    min-height:320px;
+    border-radius:30px;
+    border:1px dashed var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:32px;
+    background:rgba(255,255,255,.03);
+  }
+
+  .ip-empty-icon{
+    font-size:48px;
+    margin-bottom:14px;
+  }
+
+  .ip-empty h3{
+    margin:0 0 10px;
+    font-size:32px;
+    font-weight:900;
+    letter-spacing:-0.03em;
+    color:var(--text);
+  }
+
+  .ip-empty p{
+    margin:0 0 18px;
+    max-width:520px;
+    font-size:16px;
+    line-height:1.75;
+    color:var(--text-soft);
+  }
+
+  /* ================= THEME ================= */
+  html[data-theme="dark"] .ip-hero{
+    background:
+      radial-gradient(circle at top left, rgba(255,255,255,.08), transparent 24%),
+      linear-gradient(135deg, rgba(109,120,238,.18), rgba(151,119,239,.18), rgba(240,130,170,.14)),
+      rgba(255,255,255,.03);
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow:
+      0 34px 66px rgba(0,0,0,.45),
+      inset 0 1px 0 rgba(255,255,255,.03);
+  }
+
+  html[data-theme="dark"] .ip-card,
+  html[data-theme="dark"] .ip-stat,
+  html[data-theme="dark"] .ip-filter-card{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)),
+      rgba(255,255,255,.02);
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow:
+      0 22px 46px rgba(0,0,0,.40),
+      inset 0 1px 0 rgba(255,255,255,.03);
+  }
+
+  html[data-theme="dark"] .ip-meta-card,
+  html[data-theme="dark"] .ip-empty{
+    background:rgba(255,255,255,.02);
+    border-color:rgba(255,255,255,.08);
+  }
+
+  html[data-theme="light"] .ip-hero{
+    background:
+      radial-gradient(circle at top left, rgba(255,255,255,.55), transparent 24%),
+      linear-gradient(135deg, rgba(148,127,255,.16), rgba(215,159,255,.16), rgba(255,174,211,.18)),
+      var(--card);
+  }
+
+  html[data-theme="light"] .ip-title{
+    color:#1f2438;
+  }
+
+  html[data-theme="light"] .ip-sub,
+  html[data-theme="light"] .ip-stat-sub,
+  html[data-theme="light"] .ip-role-line,
+  html[data-theme="light"] .ip-added,
+  html[data-theme="light"] .ip-empty p{
+    color:#5f6883;
+  }
+
+  html[data-theme="light"] .ip-card,
+  html[data-theme="light"] .ip-stat,
+  html[data-theme="light"] .ip-filter-card{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.64), rgba(255,255,255,.40)),
+      var(--card);
+    border:1px solid rgba(110,100,150,.12);
+    box-shadow:0 20px 40px rgba(111,86,155,.08);
+  }
+
+  html[data-theme="light"] .ip-meta-card,
+  html[data-theme="light"] .ip-empty{
+    background:rgba(255,255,255,.62);
+    border-color:rgba(110,100,150,.12);
+  }
+
+  html[data-theme="light"] .ip-search,
+  html[data-theme="light"] .ip-select{
+    background:rgba(255,255,255,.70);
+  }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width: 1380px){
+    .ip-title{ font-size:66px; }
+    .ip-filter-form{
+      grid-template-columns:1fr 1fr;
+    }
+  }
+
+  @media (max-width: 1100px){
+    .ip-stats{ grid-template-columns:repeat(2, 1fr); }
+    .ip-meta-grid{ grid-template-columns:repeat(2, 1fr); }
+    .ip-hero::after{ display:none; }
+  }
+
+  @media (max-width: 860px){
+    .ip-title{ font-size:48px; }
+    .ip-stats{ grid-template-columns:1fr; }
+    .ip-filter-form{ grid-template-columns:1fr; }
+    .ip-meta-grid{ grid-template-columns:1fr; }
+    .ip-top{
+      flex-direction:column;
+      align-items:flex-start;
+    }
+    .ip-actions{
+      justify-content:flex-start;
+    }
+    .ip-company-name{ font-size:32px; }
   }
 </style>
 
-<div class="intern-page">
+<div class="ip-page">
+  <section class="ip-hero">
+    <div class="ip-hero-inner">
+      <div>
+        <div class="ip-kicker">
+          <span class="ip-kicker-line"></span>
+          <span>Internship Tracker</span>
+        </div>
 
-  <div class="intern-topbar">
-    <h1 class="intern-title">My Internships</h1>
-    <a class="intern-btn intern-add" href="{% url 'add_internship' %}">➕ Add Internship</a>
-  </div>
+        <h1 class="ip-title">
+          My <span class="grad">Internships</span>
+        </h1>
 
-  <div class="intern-divider"></div>
+        <p class="ip-sub">
+          Organize applications, offers, joining stages, and recruiter progress in one ultra-premium internship management space.
+        </p>
 
-  <!-- ✅ Search + Filter + Sort (auto submit on select) -->
-  <form class="intern-controls" method="get" action="">
-    <div class="intern-search">
-      <span>🔎</span>
+        <div class="ip-hero-actions">
+          <a href="{% url 'add_internship' %}" class="ip-btn ip-btn-primary">＋ Add Internship</a>
+          <a href="{% url 'dashboard' %}" class="ip-btn ip-btn-secondary">↗ Back to Dashboard</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ip-stats">
+    <article class="ip-stat s1">
+      <div class="ip-stat-top">
+        <div class="ip-stat-label">Total Applications</div>
+        <div class="ip-stat-icon">💼</div>
+      </div>
+      <div class="ip-stat-value">{{ internships_total }}</div>
+      <div class="ip-stat-sub">All internship opportunities currently tracked in your system.</div>
+    </article>
+
+    <article class="ip-stat s2">
+      <div class="ip-stat-top">
+        <div class="ip-stat-label">Offer Received</div>
+        <div class="ip-stat-icon">📩</div>
+      </div>
+      <div class="ip-stat-value">{{ offer_received_count|default:0 }}</div>
+      <div class="ip-stat-sub">Roles that have moved into the offer or advanced shortlist stage.</div>
+    </article>
+
+    <article class="ip-stat s3">
+      <div class="ip-stat-top">
+        <div class="ip-stat-label">Joined</div>
+        <div class="ip-stat-icon">🚀</div>
+      </div>
+      <div class="ip-stat-value">{{ joined_count|default:0 }}</div>
+      <div class="ip-stat-sub">Internships where you have already joined and started your journey.</div>
+    </article>
+
+    <article class="ip-stat s4">
+      <div class="ip-stat-top">
+        <div class="ip-stat-label">Rejected</div>
+        <div class="ip-stat-icon">✦</div>
+      </div>
+      <div class="ip-stat-value">{{ rejected_count|default:0 }}</div>
+      <div class="ip-stat-sub">Keep improving your pipeline and turn rejections into stronger next steps.</div>
+    </article>
+  </section>
+
+  <section class="ip-filter-card">
+    <form method="get" class="ip-filter-form">
       <input
         type="text"
         name="q"
-        placeholder="Search by company, role, location, status..."
-        value="{{ query|default_if_none:'' }}"
-      />
-    </div>
+        value="{{ query|default:'' }}"
+        placeholder="Search by company, role, location..."
+        class="ip-search"
+      >
 
-    <div class="intern-select">
-      <select name="status" onchange="this.form.submit()">
+      <select name="status" class="ip-select">
         <option value="">All Status</option>
-        <option value="Yet to join" {% if status_filter == "Yet to join" %}selected{% endif %}>Yet to join</option>
-        <option value="joined earlier" {% if status_filter == "joined earlier" %}selected{% endif %}>joined earlier</option>
-        <option value="Offer received" {% if status_filter == "Offer received" %}selected{% endif %}>Offer received</option>
-        <option value="Rejected" {% if status_filter == "Rejected" %}selected{% endif %}>Rejected</option>
+        <option value="yet_to_join" {% if status_filter == "yet_to_join" %}selected{% endif %}>Yet to Join</option>
+        <option value="offer_received" {% if status_filter == "offer_received" %}selected{% endif %}>Offer Received</option>
+        <option value="joined" {% if status_filter == "joined" %}selected{% endif %}>Joined</option>
+        <option value="rejected" {% if status_filter == "rejected" %}selected{% endif %}>Rejected</option>
       </select>
-    </div>
 
-    <div class="intern-select">
-      <select name="sort" onchange="this.form.submit()">
+      <select name="sort" class="ip-select">
         <option value="">Newest</option>
         <option value="oldest" {% if sort == "oldest" %}selected{% endif %}>Oldest</option>
         <option value="stipend_high" {% if sort == "stipend_high" %}selected{% endif %}>Stipend: High → Low</option>
         <option value="stipend_low" {% if sort == "stipend_low" %}selected{% endif %}>Stipend: Low → High</option>
       </select>
-    </div>
 
-    <button class="intern-btn" type="submit">Apply</button>
-    <a class="intern-btn" href="{% url 'internship_list' %}">Reset</a>
-  </form>
+      <button type="submit" class="ip-filter-btn apply">Apply</button>
+      <a href="{% url 'internship_list' %}" class="ip-filter-btn reset">Reset</a>
+    </form>
+  </section>
 
-  {% for internship in internships %}
-    <div class="intern-card">
-      <div class="intern-company">{{ internship.company_name }}</div>
+  <section class="ip-list">
+    {% if internships %}
+      {% for internship in internships %}
+        <article class="ip-card"
+          style="
+            --intern-accent:
+            {% if internship.status == 'joined' %}#18f1c2
+            {% elif internship.status == 'offer_received' %}#ffd05f
+            {% elif internship.status == 'rejected' %}#ff67c5
+            {% elif internship.status == 'yet_to_join' %}#9e78ff
+            {% else %}#b57bff{% endif %};
+          "
+        >
+          <div class="ip-top">
+            <div class="ip-company">
+              <div class="ip-logo">
+                {{ internship.company_name|slice:":1"|upper }}
+              </div>
 
-      <div class="intern-row">
-        <div class="intern-label">Role:</div>
-        <div class="intern-value">{{ internship.role }}</div>
+              <div>
+                <h2 class="ip-company-name">{{ internship.company_name }}</h2>
+                <div class="ip-role-line">
+                  <b>Role:</b> {{ internship.role|default:"Not added" }}
+                </div>
+              </div>
+            </div>
+
+            <div class="ip-actions">
+              <a href="{% url 'edit_internship' internship.pk %}" class="ip-action-btn edit">✏ Edit</a>
+              <a href="{% url 'delete_internship' internship.pk %}" class="ip-action-btn delete">🗑 Delete</a>
+            </div>
+          </div>
+
+          <div class="ip-meta-grid">
+            <div class="ip-meta-card">
+              <div class="ip-meta-label">Location</div>
+              <div class="ip-meta-value">
+                {{ internship.location|default:"Not specified" }}
+              </div>
+            </div>
+
+            <div class="ip-meta-card">
+              <div class="ip-meta-label">Status</div>
+              <div class="ip-meta-value">
+                {{ internship.status|default:"Not added" }}
+              </div>
+            </div>
+
+            <div class="ip-meta-card">
+              <div class="ip-meta-label">Stipend</div>
+              <div class="ip-meta-value">
+                {% if internship.stipend %}
+                  ₹{{ internship.stipend }}
+                {% else %}
+                  Not added
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="ip-meta-card">
+              <div class="ip-meta-label">Applied Date</div>
+              <div class="ip-meta-value">
+                {% if internship.applied_date %}
+                  {{ internship.applied_date }}
+                {% else %}
+                  Not added
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <div class="ip-bottom">
+            <div class="ip-status-wrap">
+              {% if internship.status == "joined" %}
+                <span class="ip-badge joined">Joined earlier</span>
+              {% elif internship.status == "offer_received" %}
+                <span class="ip-badge accepted">Accepted the offer letter, yet to join</span>
+              {% elif internship.status == "yet_to_join" %}
+                <span class="ip-badge pending">Yet to join</span>
+              {% elif internship.status == "rejected" %}
+                <span class="ip-badge rejected">Rejected</span>
+              {% else %}
+                <span class="ip-badge pending">{{ internship.status }}</span>
+              {% endif %}
+            </div>
+
+            <div class="ip-added">
+              Added to your premium internship tracker
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    {% else %}
+      <div class="ip-empty">
+        <div>
+          <div class="ip-empty-icon">💼</div>
+          <h3>No internships yet</h3>
+          <p>
+            Start tracking applications, offers, and joining progress in a polished recruiter-ready space.
+          </p>
+          <a href="{% url 'add_internship' %}" class="ip-btn ip-btn-primary">＋ Add Your First Internship</a>
+        </div>
       </div>
-
-      <div class="intern-row">
-        <div class="intern-label">Location:</div>
-        <div class="intern-value">{{ internship.location }}</div>
-      </div>
-
-      <div class="intern-row">
-        <div class="intern-label">Status:</div>
-        <div class="intern-value">{{ internship.status }}</div>
-      </div>
-
-      <div class="intern-actions">
-        <a class="intern-action intern-edit" href="{% url 'edit_internship' internship.id %}">✏️ Edit</a>
-        <a class="intern-action intern-delete" href="{% url 'delete_internship' internship.id %}">🗑 Delete</a>
-      </div>
-    </div>
-  {% empty %}
-    <p style="text-align:center;opacity:.7;margin-top:40px;font-weight:700;">No internships found.</p>
-  {% endfor %}
-
+    {% endif %}
+  </section>
 </div>
-
 {% endblock %}

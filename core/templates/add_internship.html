@@ -1,46 +1,196 @@
 {% extends "base.html" %}
-{% block title %}Add Internship{% endblock %}
-
 {% block content %}
-<div class="page-head">
-  <div>
-    <div class="page-kicker">📄 INTERNSHIPS</div>
-    <h1 class="page-h1">Add internship</h1>
-    <p class="page-sub">
-      Add a new internship application and keep track of your progress.
-    </p>
-  </div>
-</div>
 
-<div class="panel-card" style="
-  padding: 28px;
-  border-radius: 22px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  box-shadow: 0 18px 35px var(--shadow);
-  max-width: 700px;
-">
+<div class="ip-form-page">
 
-  <form method="POST" class="form-wrap">
-    {% csrf_token %}
+    <!-- HERO -->
+    <section class="ip-form-hero">
+        <div>
+            <div class="ip-kicker">📁 INTERNSHIPS</div>
+            <h1>Add Internship</h1>
+            <p>Add a new internship application and track your journey beautifully.</p>
+        </div>
+    </section>
 
-    {{ form.as_p }}
+    <!-- FORM CARD -->
+    <div class="ip-form-card">
+        <form method="POST">
+            {% csrf_token %}
 
-    <div class="form-actions" style="
-      display:flex;
-      gap:12px;
-      flex-wrap:wrap;
-      margin-top:20px;
-    ">
-      <button type="submit" class="btn-pro btn-pro-primary">
-        Save Internship
-      </button>
+            <div class="ip-grid">
 
-      <a href="{% url 'internship_list' %}" class="btn-pro btn-pro-ghost">
-        Cancel
-      </a>
+                <div class="ip-field">
+                    <label>Company Name</label>
+                    {{ form.company_name }}
+                </div>
+
+                <div class="ip-field">
+                    <label>Role</label>
+                    {{ form.role }}
+                </div>
+
+                <div class="ip-field">
+                    <label>Location</label>
+                    {{ form.location }}
+                </div>
+
+                <div class="ip-field">
+                    <label>Stipend</label>
+                    {{ form.stipend }}
+                </div>
+
+                <div class="ip-field">
+                    <label>Status</label>
+                    {{ form.status }}
+                </div>
+
+                <div class="ip-field">
+                    <label>Applied Date</label>
+                    {{ form.applied_date }}
+                </div>
+
+            </div>
+
+            <!-- ACTIONS -->
+            <div class="ip-actions">
+                <button type="submit" class="btn-primary">✨ Save Internship</button>
+                <a href="{% url 'internship_list' %}" class="btn-secondary">Cancel</a>
+            </div>
+
+        </form>
     </div>
 
-  </form>
 </div>
+
+<style>
+/* PAGE */
+.ip-form-page {
+    padding: 30px;
+}
+
+/* HERO */
+.ip-form-hero {
+    background: linear-gradient(135deg, #8b5cf6, #ec4899);
+    border-radius: 24px;
+    padding: 30px;
+    margin-bottom: 25px;
+    color: white;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+}
+
+.ip-form-hero h1 {
+    font-size: 36px;
+    margin: 10px 0;
+}
+
+.ip-kicker {
+    font-size: 12px;
+    opacity: 0.8;
+    letter-spacing: 2px;
+}
+
+/* FORM CARD */
+.ip-form-card {
+    background: rgba(255,255,255,0.05);
+    border-radius: 20px;
+    padding: 25px;
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+/* GRID */
+.ip-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.ip-field {
+    display: flex;
+    flex-direction: column;
+}
+
+.ip-field label {
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+/* INPUTS */
+.ip-field input,
+.ip-field select {
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    background: rgba(255,255,255,0.07);
+    color: white;
+    outline: none;
+    transition: 0.3s;
+}
+
+.ip-field input:focus,
+.ip-field select:focus {
+    background: rgba(255,255,255,0.12);
+    box-shadow: 0 0 0 2px #8b5cf6;
+}
+
+/* BUTTONS */
+.ip-actions {
+    margin-top: 25px;
+    display: flex;
+    gap: 15px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #8b5cf6, #ec4899);
+    border: none;
+    padding: 12px 22px;
+    border-radius: 12px;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-primary:hover {
+    transform: scale(1.05);
+}
+
+.btn-secondary {
+    padding: 12px 22px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    text-decoration: none;
+}
+
+/* LIGHT MODE */
+body.light .ip-form-card {
+    background: #ffffff;
+    color: black;
+}
+
+body.light .ip-field input,
+body.light .ip-field select {
+    background: #f1f1f1;
+    color: black;
+}
+
+
+.ip-input {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    background: rgba(255,255,255,0.08);
+    color: white;
+    outline: none;
+}
+
+body.light .ip-input {
+    background: #f1f1f1;
+    color: black;
+}
+
+</style>
+
 {% endblock %}

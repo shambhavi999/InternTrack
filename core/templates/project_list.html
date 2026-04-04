@@ -2,152 +2,906 @@
 {% block title %}Projects{% endblock %}
 
 {% block content %}
+<style>
+  .pp-page{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    gap:22px;
+  }
 
-<div class="page-head">
-  <div>
-    <div class="page-kicker">🧩 Projects</div>
-    <h1 class="page-h1">Build tracker</h1>
-    <p class="page-sub">Track what you’re building for internships. Keep it clean, searchable, and recruiter-ready.</p>
-  </div>
+  .pp-page::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:-1;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(181,123,255,0.15), transparent 22%),
+      radial-gradient(circle at 86% 16%, rgba(110,231,255,0.08), transparent 18%),
+      radial-gradient(circle at 82% 82%, rgba(255,126,179,0.10), transparent 16%);
+    filter:blur(10px);
+    opacity:.82;
+  }
 
-  <div class="head-actions">
-    <a href="{% url 'add_project' %}" class="btn-pro btn-pro-primary">
-      <span class="btn-ic">＋</span> Add Project
-    </a>
-  </div>
-</div>
+  /* ================= HERO ================= */
+  .pp-hero{
+    position:relative;
+    overflow:hidden;
+    border-radius:34px;
+    padding:34px 34px 30px;
+    background:
+      radial-gradient(circle at top left, rgba(255,255,255,.20), transparent 24%),
+      linear-gradient(135deg, rgba(109,120,238,.16), rgba(151,119,239,.16), rgba(240,130,170,.14)),
+      var(--card);
+    border:1px solid var(--border);
+    box-shadow:0 24px 46px var(--shadow);
+  }
 
-<!-- Stats Row -->
-<div class="stats-row">
-  <div class="stat-pro">
-    <div class="stat-top">
-      <div class="stat-name">Total projects</div>
-      <div class="stat-badge soft">📦</div>
+  .pp-hero::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image: radial-gradient(rgba(255,255,255,.10) 0.7px, transparent 0.7px);
+    background-size:18px 18px;
+    opacity:.16;
+    pointer-events:none;
+  }
+
+  .pp-hero::after{
+    content:"";
+    position:absolute;
+    right:58px;
+    top:50%;
+    transform:translateY(-50%);
+    width:184px;
+    height:184px;
+    border-radius:50%;
+    background:
+      radial-gradient(circle at 35% 28%, rgba(255,255,255,.56), rgba(255,255,255,.10) 24%, transparent 26%),
+      radial-gradient(circle at 38% 34%, rgba(255,255,255,.14), transparent 46%),
+      linear-gradient(145deg, rgba(189,132,255,.78), rgba(255,126,179,.45) 48%, rgba(42,16,67,.72));
+    box-shadow:
+      inset -18px -24px 50px rgba(22,10,46,.58),
+      0 28px 48px rgba(0,0,0,.18);
+    opacity:.92;
+    pointer-events:none;
+  }
+
+  .pp-hero-inner{
+    position:relative;
+    z-index:1;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:18px;
+  }
+
+  .pp-kicker{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:16px;
+    color:var(--muted);
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+  }
+
+  .pp-kicker-line{
+    width:34px;
+    height:2px;
+    border-radius:999px;
+    background:linear-gradient(90deg, #b57bff, #6ee7ff);
+    opacity:.65;
+  }
+
+  .pp-title{
+    margin:0;
+    max-width:760px;
+    font-size:76px;
+    line-height:.93;
+    letter-spacing:-0.065em;
+    font-weight:900;
+    color:var(--text);
+  }
+
+  .pp-title .grad{
+    background:linear-gradient(135deg, #8f73ff, #c96cf6 50%, #ff67c5);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+
+  .pp-sub{
+    margin:18px 0 0;
+    max-width:760px;
+    color:var(--text-soft);
+    font-size:18px;
+    line-height:1.72;
+  }
+
+  .pp-actions{
+    margin-top:26px;
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .pp-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    min-height:56px;
+    padding:0 24px;
+    border-radius:999px;
+    border:1px solid var(--border);
+    text-decoration:none;
+    font-size:15px;
+    font-weight:800;
+    transition:.2s ease;
+    white-space:nowrap;
+  }
+
+  .pp-btn:hover{ transform:translateY(-2px); }
+
+  .pp-btn-primary{
+    color:#fff;
+    background:linear-gradient(135deg, #8f73ff, #ff67c5);
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow:
+      0 16px 32px rgba(181,123,255,.28),
+      inset 0 1px 0 rgba(255,255,255,.14);
+  }
+
+  .pp-btn-secondary{
+    color:var(--text);
+    background:rgba(255,255,255,.06);
+    backdrop-filter:blur(10px);
+  }
+
+  .pp-btn-secondary:hover{
+    background:rgba(255,255,255,.10);
+    border-color:var(--border-strong);
+  }
+
+  /* ================= STATS ================= */
+  .pp-stats{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:16px;
+  }
+
+  .pp-stat{
+    position:relative;
+    overflow:hidden;
+    min-height:176px;
+    border-radius:28px;
+    padding:24px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.05)),
+      var(--card);
+    border:1px solid var(--border);
+    box-shadow:0 18px 38px var(--shadow);
+    transition:.22s ease;
+  }
+
+  .pp-stat:hover{
+    transform:translateY(-4px);
+    border-color:var(--border-strong);
+    box-shadow:0 28px 46px var(--shadow-strong);
+  }
+
+  .pp-stat::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    height:1px;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.14), transparent);
+  }
+
+  .pp-stat::after{
+    content:"";
+    position:absolute;
+    top:-36px;
+    right:-36px;
+    width:110px;
+    height:110px;
+    border-radius:50%;
+    filter:blur(18px);
+    opacity:.22;
+  }
+
+  .pp-stat.s1::after{ background:#9e78ff; }
+  .pp-stat.s2::after{ background:#18f1c2; }
+  .pp-stat.s3::after{ background:#ffd05f; }
+
+  .pp-stat-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:12px;
+    margin-bottom:16px;
+  }
+
+  .pp-stat-label{
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.20em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+
+  .pp-stat-icon{
+    width:52px;
+    height:52px;
+    border-radius:18px;
+    display:grid;
+    place-items:center;
+    font-size:25px;
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.06);
+  }
+
+  .pp-stat-value{
+    margin:0 0 10px;
+    font-size:58px;
+    line-height:.95;
+    font-weight:900;
+    letter-spacing:-0.04em;
+  }
+
+  .pp-stat.s1 .pp-stat-value{
+    background:linear-gradient(135deg, #9e78ff, #d86cff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+  .pp-stat.s2 .pp-stat-value{
+    background:linear-gradient(135deg, #1effc2, #00dca9);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+  .pp-stat.s3 .pp-stat-value{
+    background:linear-gradient(135deg, #ffd05f, #ff9c39);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+
+  .pp-stat-sub{
+    font-size:14px;
+    line-height:1.65;
+    color:var(--text-soft);
+  }
+
+  /* ================= FILTER ================= */
+  .pp-filter-card{
+    border-radius:30px;
+    padding:20px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.05)),
+      var(--card);
+    border:1px solid var(--border);
+    box-shadow:0 18px 38px var(--shadow);
+  }
+
+  .pp-filter-row{
+    display:grid;
+    grid-template-columns:minmax(300px, 1.3fr) auto;
+    gap:16px;
+    align-items:center;
+  }
+
+  .pp-search-wrap{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    min-height:60px;
+    padding:0 18px;
+    border-radius:20px;
+    border:1px solid var(--border);
+    background:rgba(255,255,255,.05);
+  }
+
+  .pp-search-icon{
+    font-size:18px;
+    color:var(--muted);
+    flex-shrink:0;
+  }
+
+  .pp-search{
+    width:100%;
+    border:none;
+    background:transparent;
+    color:var(--text);
+    font-size:15px;
+    outline:none;
+  }
+
+  .pp-search::placeholder{
+    color:var(--text-soft);
+  }
+
+  .pp-chip-group{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    justify-content:flex-end;
+  }
+
+  .pp-chip{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:50px;
+    padding:0 20px;
+    border-radius:999px;
+    border:1px solid var(--border);
+    background:rgba(255,255,255,.05);
+    color:var(--text);
+    text-decoration:none;
+    font-size:15px;
+    font-weight:800;
+    transition:.2s ease;
+    white-space:nowrap;
+  }
+
+  .pp-chip:hover{
+    transform:translateY(-2px);
+    border-color:var(--border-strong);
+  }
+
+  .pp-chip.active{
+    color:#fff;
+    background:linear-gradient(135deg, #8f73ff, #ff67c5);
+    border-color:transparent;
+    box-shadow:0 12px 26px rgba(181,123,255,.22);
+  }
+
+  /* ================= LIST ================= */
+  .pp-list{
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+
+  .pp-card{
+    position:relative;
+    overflow:hidden;
+    border-radius:30px;
+    padding:26px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.05)),
+      var(--card);
+    border:1px solid var(--border);
+    box-shadow:0 18px 38px var(--shadow);
+    transition:.22s ease;
+  }
+
+  .pp-card:hover{
+    transform:translateY(-4px);
+    border-color:var(--border-strong);
+    box-shadow:0 28px 46px var(--shadow-strong);
+  }
+
+  .pp-card::before{
+    content:"";
+    position:absolute;
+    left:0;
+    top:18px;
+    bottom:18px;
+    width:4px;
+    border-radius:0 4px 4px 0;
+    background:var(--project-accent, #b57bff);
+    box-shadow:0 0 18px var(--project-accent, #b57bff);
+  }
+
+  .pp-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:18px;
+    margin-bottom:18px;
+  }
+
+  .pp-main{
+    min-width:0;
+    flex:1;
+  }
+
+  .pp-title-row{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom:12px;
+    flex-wrap:wrap;
+  }
+
+  .pp-title-block{
+    min-width:0;
+    flex:1;
+  }
+
+  .pp-project-title{
+    margin:0;
+    font-size:48px;
+    line-height:.95;
+    font-weight:900;
+    letter-spacing:-0.05em;
+    color:var(--text);
+    word-break:break-word;
+  }
+
+  .pp-stack{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:14px;
+  }
+
+  .pp-stack-pill{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:34px;
+    padding:0 14px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:800;
+    color:var(--text);
+    background:rgba(255,255,255,.06);
+    border:1px solid var(--border);
+  }
+
+  .pp-actions{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+  }
+
+  .pp-action-btn{
+    min-height:52px;
+    padding:0 20px;
+    border-radius:18px;
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    font-size:15px;
+    font-weight:900;
+    transition:.2s ease;
+    white-space:nowrap;
+  }
+
+  .pp-action-btn:hover{
+    transform:translateY(-2px);
+  }
+
+  .pp-action-btn.edit{
+    color:#fff;
+    background:linear-gradient(135deg, #8f73ff, #ff67c5);
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow:0 12px 26px rgba(181,123,255,.22);
+  }
+
+  .pp-action-btn.delete{
+    color:#ff8dbf;
+    background:rgba(255,91,162,.08);
+    border:1px solid rgba(255,91,162,.22);
+    box-shadow:0 10px 22px rgba(255,91,162,.10);
+  }
+
+  .pp-action-btn.delete:hover{
+    background:rgba(255,91,162,.12);
+    color:#ff6fb0;
+  }
+
+  .pp-middle{
+    display:grid;
+    grid-template-columns:220px minmax(0, 1fr);
+    gap:18px;
+    margin:10px 0 20px;
+    align-items:start;
+  }
+
+  .pp-status-box,
+  .pp-note-box{
+    border-radius:22px;
+    padding:18px 18px 16px;
+    background:rgba(255,255,255,.04);
+    border:1px solid var(--border);
+  }
+
+  .pp-box-label{
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:10px;
+  }
+
+  .pp-note-text{
+    font-size:16px;
+    line-height:1.75;
+    color:var(--text-soft);
+    word-break:break-word;
+  }
+
+  .pp-bottom{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    padding-top:16px;
+    border-top:1px solid var(--border);
+    flex-wrap:wrap;
+  }
+
+  .pp-status-wrap{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .pp-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:38px;
+    padding:0 16px;
+    border-radius:999px;
+    font-size:14px;
+    font-weight:900;
+    letter-spacing:-0.01em;
+    border:1px solid transparent;
+    white-space:nowrap;
+  }
+
+  .pp-badge.completed{
+    color:#4ff0c0;
+    background:rgba(24,241,194,.12);
+    border-color:rgba(24,241,194,.22);
+  }
+
+  .pp-badge.progress{
+    color:#ffd36d;
+    background:rgba(255,200,87,.12);
+    border-color:rgba(255,200,87,.22);
+  }
+
+  .pp-badge.pending{
+    color:#cba8ff;
+    background:rgba(158,120,255,.12);
+    border-color:rgba(158,120,255,.22);
+  }
+
+  .pp-link{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    color:#8f73ff;
+    text-decoration:none;
+    font-size:15px;
+    font-weight:900;
+    transition:.2s ease;
+  }
+
+  .pp-link:hover{
+    color:#ff67c5;
+  }
+
+  .pp-date{
+    color:var(--text-soft);
+    font-size:14px;
+    line-height:1.6;
+  }
+
+  /* ================= EMPTY ================= */
+  .pp-empty{
+    min-height:340px;
+    border-radius:30px;
+    border:1px dashed var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:32px;
+    background:rgba(255,255,255,.03);
+  }
+
+  .pp-empty-icon{
+    font-size:56px;
+    margin-bottom:16px;
+  }
+
+  .pp-empty h3{
+    margin:0 0 10px;
+    font-size:34px;
+    font-weight:900;
+    letter-spacing:-0.03em;
+    color:var(--text);
+  }
+
+  .pp-empty p{
+    margin:0 0 18px;
+    max-width:540px;
+    font-size:16px;
+    line-height:1.75;
+    color:var(--text-soft);
+  }
+
+  /* ================= THEME ================= */
+  html[data-theme="dark"] .pp-hero{
+    background:
+      radial-gradient(circle at top left, rgba(255,255,255,.08), transparent 24%),
+      linear-gradient(135deg, rgba(109,120,238,.18), rgba(151,119,239,.18), rgba(240,130,170,.14)),
+      rgba(255,255,255,.03);
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow:
+      0 34px 66px rgba(0,0,0,.45),
+      inset 0 1px 0 rgba(255,255,255,.03);
+  }
+
+  html[data-theme="dark"] .pp-card,
+  html[data-theme="dark"] .pp-stat,
+  html[data-theme="dark"] .pp-filter-card{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)),
+      rgba(255,255,255,.02);
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow:
+      0 22px 46px rgba(0,0,0,.40),
+      inset 0 1px 0 rgba(255,255,255,.03);
+  }
+
+  html[data-theme="dark"] .pp-status-box,
+  html[data-theme="dark"] .pp-note-box,
+  html[data-theme="dark"] .pp-empty{
+    background:rgba(255,255,255,.02);
+    border-color:rgba(255,255,255,.08);
+  }
+
+  html[data-theme="light"] .pp-hero{
+    background:
+      radial-gradient(circle at top left, rgba(255,255,255,.55), transparent 24%),
+      linear-gradient(135deg, rgba(148,127,255,.16), rgba(215,159,255,.16), rgba(255,174,211,.18)),
+      var(--card);
+  }
+
+  html[data-theme="light"] .pp-title{
+    color:#1f2438;
+  }
+
+  html[data-theme="light"] .pp-sub,
+  html[data-theme="light"] .pp-stat-sub,
+  html[data-theme="light"] .pp-note-text,
+  html[data-theme="light"] .pp-date,
+  html[data-theme="light"] .pp-empty p{
+    color:#5f6883;
+  }
+
+  html[data-theme="light"] .pp-card,
+  html[data-theme="light"] .pp-stat,
+  html[data-theme="light"] .pp-filter-card{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.64), rgba(255,255,255,.40)),
+      var(--card);
+    border:1px solid rgba(110,100,150,.12);
+    box-shadow:0 20px 40px rgba(111,86,155,.08);
+  }
+
+  html[data-theme="light"] .pp-status-box,
+  html[data-theme="light"] .pp-note-box,
+  html[data-theme="light"] .pp-empty{
+    background:rgba(255,255,255,.62);
+    border-color:rgba(110,100,150,.12);
+  }
+
+  html[data-theme="light"] .pp-search-wrap,
+  html[data-theme="light"] .pp-chip{
+    background:rgba(255,255,255,.70);
+  }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width: 1350px){
+    .pp-title{ font-size:64px; }
+    .pp-filter-row{ grid-template-columns:1fr; }
+    .pp-chip-group{ justify-content:flex-start; }
+  }
+
+  @media (max-width: 1100px){
+    .pp-stats{ grid-template-columns:1fr; }
+    .pp-middle{ grid-template-columns:1fr; }
+    .pp-hero::after{ display:none; }
+  }
+
+  @media (max-width: 860px){
+    .pp-title{ font-size:46px; }
+    .pp-top{
+      flex-direction:column;
+      align-items:flex-start;
+    }
+    .pp-actions{
+      justify-content:flex-start;
+    }
+    .pp-project-title{
+      font-size:34px;
+    }
+  }
+</style>
+
+<div class="pp-page">
+  <section class="pp-hero">
+    <div class="pp-hero-inner">
+      <div>
+        <div class="pp-kicker">
+          <span class="pp-kicker-line"></span>
+          <span>Project Portfolio</span>
+        </div>
+
+        <h1 class="pp-title">
+          Build <span class="grad">tracker</span>
+        </h1>
+
+        <p class="pp-sub">
+          Track what you’re building for internships, keep your work clean and recruiter-ready, and present your projects in a polished premium portfolio system.
+        </p>
+
+        <div class="pp-actions">
+          <a href="{% url 'add_project' %}" class="pp-btn pp-btn-primary">＋ Add Project</a>
+          <a href="{% url 'dashboard' %}" class="pp-btn pp-btn-secondary">↗ Back to Dashboard</a>
+        </div>
+      </div>
     </div>
-    <div class="stat-value">{{ projects_total|default:0 }}</div>
-    <div class="stat-foot">All your tracked builds</div>
+  </section>
+
+  <section class="pp-stats">
+    <article class="pp-stat s1">
+      <div class="pp-stat-top">
+        <div class="pp-stat-label">Total Projects</div>
+        <div class="pp-stat-icon">📦</div>
+      </div>
+      <div class="pp-stat-value">{{ projects_total|default:0 }}</div>
+      <div class="pp-stat-sub">All the builds currently tracked inside your premium portfolio system.</div>
+    </article>
+
+    <article class="pp-stat s2">
+      <div class="pp-stat-top">
+        <div class="pp-stat-label">Completed</div>
+        <div class="pp-stat-icon">✅</div>
+      </div>
+      <div class="pp-stat-value">{{ projects_completed|default:0 }}</div>
+      <div class="pp-stat-sub">Projects polished enough to show recruiters confidently.</div>
+    </article>
+
+    <article class="pp-stat s3">
+      <div class="pp-stat-top">
+        <div class="pp-stat-label">In Progress</div>
+        <div class="pp-stat-icon">⚙️</div>
+      </div>
+      <div class="pp-stat-value">{{ projects_in_progress|default:0 }}</div>
+      <div class="pp-stat-sub">Builds you are actively working on right now.</div>
+    </article>
+  </section>
+
+  <section class="pp-filter-card">
+    <form method="get" class="pp-filter-row">
+      <div class="pp-search-wrap">
+        <span class="pp-search-icon">🔎</span>
+        <input
+          type="text"
+          name="q"
+          value="{{ query|default:'' }}"
+          placeholder="Search by title, tech stack, notes..."
+          class="pp-search"
+        >
+      </div>
+
+      <div class="pp-chip-group">
+        <a href="{% url 'project_list' %}" class="pp-chip {% if not current_status %}active{% endif %}">All</a>
+        <a href="?status=pending{% if query %}&q={{ query }}{% endif %}" class="pp-chip {% if current_status == 'pending' %}active{% endif %}">Pending</a>
+        <a href="?status=in_progress{% if query %}&q={{ query }}{% endif %}" class="pp-chip {% if current_status == 'in_progress' %}active{% endif %}">In progress</a>
+        <a href="?status=completed{% if query %}&q={{ query }}{% endif %}" class="pp-chip {% if current_status == 'completed' %}active{% endif %}">Completed</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="pp-list">
+    {% if projects %}
+      {% for project in projects %}
+        <article class="pp-card"
+          style="
+            --project-accent:
+            {% if project.status == 'completed' %}#18f1c2
+            {% elif project.status == 'in_progress' %}#ffd05f
+            {% else %}#9e78ff{% endif %};
+          "
+        >
+          <div class="pp-top">
+            <div class="pp-main">
+              <div class="pp-title-row">
+                <div class="pp-title-block">
+                  <h2 class="pp-project-title">{{ project.title }}</h2>
+
+                  {% if project.tech_stack %}
+  <div class="pp-stack">
+    <span class="pp-stack-pill">{{ project.tech_stack }}</span>
   </div>
+{% endif %}
+                </div>
 
-  <div class="stat-pro">
-    <div class="stat-top">
-      <div class="stat-name">Completed</div>
-      <div class="stat-badge soft">✅</div>
-    </div>
-    <div class="stat-value">{{ projects_completed|default:0 }}</div>
-    <div class="stat-foot">Ready to show recruiters</div>
-  </div>
-
-  <div class="stat-pro">
-    <div class="stat-top">
-      <div class="stat-name">In progress</div>
-      <div class="stat-badge soft">⚙️</div>
-    </div>
-    <div class="stat-value">{{ projects_in_progress|default:0 }}</div>
-    <div class="stat-foot">Currently cooking</div>
-  </div>
-</div>
-
-<!-- Toolbar -->
-<div class="toolbar-pro">
-  <div class="search-pro">
-    <span class="s-ic">🔎</span>
-    <input id="projectSearch" type="text" placeholder="Search by title, tech stack, notes..." oninput="filterProjects()" />
-  </div>
-
-  <div class="filters-pro">
-    <button class="chip" onclick="setFilter('all')" id="chip-all">All</button>
-    <button class="chip" onclick="setFilter('pending')" id="chip-pending">Pending</button>
-    <button class="chip" onclick="setFilter('in_progress')" id="chip-in_progress">In progress</button>
-    <button class="chip" onclick="setFilter('completed')" id="chip-completed">Completed</button>
-  </div>
-</div>
-
-<!-- Grid -->
-<div class="grid-pro" id="projectsGrid">
-
-  {% if projects %}
-    {% for p in projects %}
-      <article class="p-card"
-               data-status="{{ p.status|default:'' }}"
-               data-search="{{ p.title }} {{ p.tech_stack|default:'' }} {{ p.notes|default:'' }}">
-        <div class="p-head">
-          <div class="p-title">
-            <div class="p-name">{{ p.title }}</div>
-
-            <div class="p-meta">
-              {% if p.tech_stack %}
-                <span class="tag">🧠 {{ p.tech_stack }}</span>
-              {% endif %}
-
-              <span class="badge {% if p.status == 'completed' %}b-green{% elif p.status == 'in_progress' %}b-blue{% else %}b-gray{% endif %}">
-                {% if p.status == 'completed' %}Completed{% elif p.status == 'in_progress' %}In Progress{% else %}Pending{% endif %}
-              </span>
-
-              {% if p.link %}
-                <a class="link-mini" href="{{ p.link }}" target="_blank" rel="noopener">Open link ↗</a>
-              {% endif %}
+                <div class="pp-actions">
+                  <a href="{% url 'edit_project' project.pk %}" class="pp-action-btn edit">✏ Edit</a>
+                  <a href="{% url 'delete_project' project.pk %}" class="pp-action-btn delete">🗑 Delete</a>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="p-actions">
-            <a class="btn-pro btn-pro-ghost" href="{% url 'edit_project' p.id %}">Edit</a>
-            <a class="btn-pro btn-pro-danger" href="{% url 'delete_project' p.id %}">Delete</a>
+          <div class="pp-middle">
+            <div class="pp-status-box">
+              <div class="pp-box-label">Status</div>
+              {% if project.status == "completed" %}
+                <span class="pp-badge completed">Completed</span>
+              {% elif project.status == "in_progress" %}
+                <span class="pp-badge progress">In Progress</span>
+              {% else %}
+                <span class="pp-badge pending">Pending</span>
+              {% endif %}
+            </div>
+
+            <div class="pp-note-box">
+              <div class="pp-box-label">Notes</div>
+              <div class="pp-note-text">
+                {% if project.notes %}
+                  {{ project.notes }}
+                {% else %}
+                  No notes added yet. Add a premium project summary to make this build more recruiter-ready.
+                {% endif %}
+              </div>
+            </div>
           </div>
-        </div>
 
-        {% if p.notes %}
-          <div class="p-notes">{{ p.notes }}</div>
-        {% else %}
-          <div class="p-notes muted">No notes yet. Add what you built, features, and impact.</div>
-        {% endif %}
+          <div class="pp-bottom">
+            <div class="pp-status-wrap">
+              {% if project.link %}
+                <a href="{{ project.link }}" target="_blank" class="pp-link">↗ Open link</a>
+              {% else %}
+                <span class="pp-date">No project link added</span>
+              {% endif %}
+            </div>
 
-        <div class="p-foot">
-          <div class="p-hint">
-            {% if p.created_at %}Added: {{ p.created_at|date:"d M Y" }}{% else %}Keep updating it as you progress{% endif %}
+            <div class="pp-date">
+              Added:
+              {% if project.created_at %}
+                {{ project.created_at|date:"M d, Y" }}
+              {% else %}
+                Recently
+              {% endif %}
+            </div>
           </div>
+        </article>
+      {% endfor %}
+    {% else %}
+      <div class="pp-empty">
+        <div>
+          <div class="pp-empty-icon">🧩</div>
+          <h3>No projects yet</h3>
+          <p>
+            Add your first build and turn this section into a beautiful recruiter-facing project showcase.
+          </p>
+          <a href="{% url 'add_project' %}" class="pp-btn pp-btn-primary">＋ Add Your First Project</a>
         </div>
-      </article>
-    {% endfor %}
-  {% else %}
-    <div class="empty-pro">
-      <div class="empty-ic">🧩</div>
-      <h3>No projects yet</h3>
-      <p>Add your first build. Even small projects become strong when you track them well.</p>
-      <a href="{% url 'add_project' %}" class="btn-pro btn-pro-primary">＋ Add Project</a>
-    </div>
-  {% endif %}
-
+      </div>
+    {% endif %}
+  </section>
 </div>
-
-<script>
-  let currentFilter = "all";
-
-  function setFilter(status){
-    currentFilter = status;
-    // chips UI
-    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-    const chip = document.getElementById("chip-" + status);
-    if(chip) chip.classList.add("active");
-    filterProjects();
-  }
-
-  function filterProjects(){
-    const q = (document.getElementById("projectSearch")?.value || "").toLowerCase().trim();
-    const cards = document.querySelectorAll("#projectsGrid .p-card");
-
-    cards.forEach(card => {
-      const status = (card.getAttribute("data-status") || "").toLowerCase();
-      const hay = (card.getAttribute("data-search") || "").toLowerCase();
-
-      const matchText = !q || hay.includes(q);
-      const matchStatus = (currentFilter === "all") || (status === currentFilter);
-
-      card.style.display = (matchText && matchStatus) ? "" : "none";
-    });
-  }
-
-  // default chip
-  setFilter("all");
-</script>
-
 {% endblock %}

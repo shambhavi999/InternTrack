@@ -48,19 +48,20 @@ from django.contrib.auth.models import User
 
 
 class Internship(models.Model):
+    
     STATUS_CHOICES = [
-        ("Yet to join", "Yet to join"),
-        ("Offer received", "Offer received"),
-        ("joined earlier", "Joined"),
-        ("Rejected", "Rejected"),
-    ]
+    ("yet_to_join", "Yet to Join"),
+    ("offer_received", "Offer Received"),
+    ("joined", "Joined"),
+    ("rejected", "Rejected"),
+]
 
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     company_name = models.CharField(max_length=200)
     role = models.CharField(max_length=200)
     location = models.CharField(max_length=200, blank=True)
     stipend = models.IntegerField(blank=True, null=True)
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES)
+    status = models.CharField(max_length=30, choices=STATUS_CHOICES, default="yet to join")
     applied_date = models.DateField()
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -102,16 +103,51 @@ class Streak(models.Model):
     
     
 class Reminder(models.Model):
+    PRIORITY_CHOICES = [
+        ("urgent", "Urgent"),
+        ("medium", "Medium"),
+        ("low", "Low"),
+        ("general", "General"),
+    ]
+
+    CATEGORY_CHOICES = [
+        ("internship_application", "Internship Application"),
+        ("interview_prep", "Interview Prep"),
+        ("project_deadline", "Project Deadline"),
+        ("networking", "Networking"),
+        ("follow_up", "Follow-up"),
+        ("personal", "Personal"),
+        ("general", "General"),
+    ]
+
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="reminders")
     title = models.CharField(max_length=200)
-    reminder_date = models.DateField()
+    reminder_date = models.DateField(blank=True, null=True)
     reminder_time = models.TimeField(blank=True, null=True)
+    priority = models.CharField(max_length=20, choices=PRIORITY_CHOICES, default="medium")
+    category = models.CharField(max_length=40, choices=CATEGORY_CHOICES, default="general")
     is_completed = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ["is_completed", "reminder_date", "reminder_time"]
+        ordering = ["is_completed", "reminder_date", "reminder_time", "-id"]
 
     def __str__(self):
         return self.title
+
+
+class Goal(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="goals")
+    title = models.CharField(max_length=200)
+    target_date = models.DateField(blank=True, null=True)
+    is_completed = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["is_completed", "target_date", "-created_at"]
+
+    def __str__(self):
+        return self.title
+
+
     

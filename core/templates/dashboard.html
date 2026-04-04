@@ -2,249 +2,1323 @@
 {% block title %}Dashboard{% endblock %}
 
 {% block content %}
-<div class="dash-wrap">
-  <div class="dash-head">
-    <h1 class="dash-title">✨ Dashboard</h1>
-    <p class="dash-sub">Your internship prep at a glance 👋</p>
-  </div>
-
-  <!-- TOP STATS -->
-  <div class="stats-grid">
-
-    <div class="stat-card">
-      <div class="stat-top">
-        <div class="stat-label">INTERNSHIPS</div>
-        <div class="stat-icon pink">💼</div>
-      </div>
-      <div class="stat-value">{{ total_internships }}</div>
-      <div class="stat-hint">Total tracked</div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-top">
-        <div class="stat-label">PROJECTS</div>
-        <div class="stat-icon violet">📁</div>
-      </div>
-      <div class="stat-value">{{ projects_total }}</div>
-      <div class="stat-hint">{{ projects_completed }} completed</div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-top">
-        <div class="stat-label">STREAK</div>
-        <div class="stat-icon orange">🔥</div>
-      </div>
-      <div class="stat-value">{{ streak_current }}</div>
-      <div class="stat-hint">Best: {{ streak_best }} days</div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-top">
-        <div class="stat-label">REMINDERS</div>
-        <div class="stat-icon green">⏰</div>
-      </div>
-      <div class="stat-value">{{ reminders_total }}</div>
-      <div class="stat-hint">Upcoming tasks</div>
-    </div>
-
-  </div>
-
-  <!-- MAIN PANELS -->
-  <div class="panel-grid">
-
-    <!-- Recent Internships -->
-    <div class="panel">
-      <div class="panel-head">
-        <div class="panel-title"><span class="bubble pink">📌</span> Recent Internships</div>
-        <a class="panel-link" href="{% url 'internship_list' %}">Manage internships →</a>
-      </div>
-
-      <div class="panel-body">
-        {% if recent_internships %}
-          {% for i in recent_internships %}
-            <div class="row-item">
-              <div class="row-left">
-                <div class="row-main">{{ i.company_name }}</div>
-                <div class="row-sub">{{ i.role }} • {{ i.location }}</div>
-              </div>
-              <div class="pill">{{ i.status }}</div>
-            </div>
-          {% endfor %}
-        {% else %}
-          <div class="empty">No internships yet. Add your first one ✨</div>
-        {% endif %}
-      </div>
-    </div>
-
-    <!-- Internship Summary -->
-    <div class="panel">
-      <div class="panel-head">
-        <div class="panel-title"><span class="bubble violet">📊</span> Internship Summary</div>
-        <div class="small-note">Avg stipend: <b>{{ avg_stipend }}</b></div>
-      </div>
-
-      <div class="panel-body">
-        <div class="summary-row">
-          <span>Joined</span><b>{{ joined }}</b>
-        </div>
-        <div class="summary-row">
-          <span>Yet to join</span><b>{{ yet_to_join }}</b>
-        </div>
-        <div class="summary-row">
-          <span>Offer received</span><b>{{ offer_received }}</b>
-        </div>
-        <div class="summary-row">
-          <span>Rejected</span><b>{{ rejected }}</b>
-        </div>
-      </div>
-    </div>
-
-    <!-- Recent Projects -->
-    <div class="panel">
-      <div class="panel-head">
-        <div class="panel-title"><span class="bubble orange">🧩</span> Recent Projects</div>
-        <span class="ghost">Coming soon (we’ll connect real data)</span>
-      </div>
-
-      <div class="panel-body">
-        {% if recent_projects %}
-          {% for p in recent_projects %}
-            <div class="row-item">
-              <div class="row-left">
-                <div class="row-main">{{ p.title }}</div>
-                <div class="row-sub">{% if p.is_completed %}Completed ✅{% else %}In progress ⏳{% endif %}</div>
-              </div>
-              <div class="pill">{% if p.is_completed %}Done{% else %}Active{% endif %}</div>
-            </div>
-          {% endfor %}
-        {% else %}
-          <div class="empty">No projects yet. We’ll add Projects module next ✨</div>
-        {% endif %}
-      </div>
-    </div>
-
-    <!-- Upcoming Reminders -->
-    <div class="panel">
-      <div class="panel-head">
-        <div class="panel-title"><span class="bubble green">🔔</span> Upcoming Reminders</div>
-        <span class="ghost">Coming soon (we’ll connect real data)</span>
-      </div>
-
-      <div class="panel-body">
-        {% if upcoming_reminders %}
-          {% for r in upcoming_reminders %}
-            <div class="row-item">
-              <div class="row-left">
-                <div class="row-main">{{ r.title }}</div>
-                <div class="row-sub">Due: {{ r.due_date }}</div>
-              </div>
-              <div class="pill">Soon</div>
-            </div>
-          {% endfor %}
-        {% else %}
-          <div class="empty">No reminders yet. We’ll add Reminders module next ✨</div>
-        {% endif %}
-      </div>
-    </div>
-
-  </div>
-</div>
-
 <style>
-  .dash-wrap{max-width:1100px;margin:0 auto;padding:20px 10px 40px;}
-  .dash-head{margin:10px 0 18px;}
-  .dash-title{font-size:44px;letter-spacing:.3px;margin:0;color:#1f2937;}
-  .dash-sub{margin:6px 0 0;color:#6b7280;font-size:16px;}
+  .db-page{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    gap:22px;
+  }
 
-  .stats-grid{
-    display:grid;gap:16px;
-    grid-template-columns:repeat(4,minmax(0,1fr));
-    margin:18px 0 18px;
+  .db-page::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:-1;
+    background:
+      radial-gradient(circle at 14% 8%, rgba(181,123,255,0.16), transparent 24%),
+      radial-gradient(circle at 82% 18%, rgba(110,231,255,0.10), transparent 18%),
+      radial-gradient(circle at 84% 84%, rgba(255,126,179,0.08), transparent 18%);
+    filter: blur(10px);
+    opacity:.78;
   }
-  .stat-card{
-    background:rgba(255,255,255,.72);
-    border:1px solid rgba(0,0,0,.06);
-    border-radius:22px;
-    padding:18px 18px 16px;
-    box-shadow:0 18px 45px rgba(0,0,0,.06);
-    backdrop-filter: blur(6px);
-    transition: transform .18s ease, box-shadow .18s ease;
-  }
-  .stat-card:hover{transform:translateY(-2px);box-shadow:0 26px 60px rgba(0,0,0,.08);}
-  .stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
-  .stat-label{font-size:12px;letter-spacing:.18em;color:#6b7280;font-weight:700;}
-  .stat-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;border:1px solid rgba(0,0,0,.06);}
-  .stat-icon.pink{background:rgba(236,72,153,.12);}
-  .stat-icon.violet{background:rgba(139,92,246,.12);}
-  .stat-icon.orange{background:rgba(249,115,22,.12);}
-  .stat-icon.green{background:rgba(16,185,129,.12);}
-  .stat-value{font-size:44px;line-height:1.05;font-weight:800;color:#111827;margin-top:6px;}
-  .stat-hint{color:#6b7280;margin-top:6px;}
 
-  .panel-grid{
-    display:grid;gap:16px;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    margin-top:14px;
-  }
-  .panel{
-    background:rgba(255,255,255,.72);
-    border:1px solid rgba(0,0,0,.06);
-    border-radius:22px;
+  /* ================= HERO ================= */
+  .db-hero{
+    position:relative;
     overflow:hidden;
-    box-shadow:0 18px 45px rgba(0,0,0,.06);
-    backdrop-filter: blur(6px);
+    border-radius:34px;
+    padding:34px 34px 30px;
+    background:
+      radial-gradient(circle at top left, rgba(255,255,255,.22), transparent 24%),
+      linear-gradient(135deg, rgba(109,120,238,.16), rgba(151,119,239,.16), rgba(240,130,170,.14)),
+      var(--card);
+    border:1px solid var(--border);
+    box-shadow:0 24px 46px var(--shadow);
   }
-  .panel-head{
-    display:flex;align-items:center;justify-content:space-between;
-    padding:16px 16px;border-bottom:1px solid rgba(0,0,0,.05);
-    background:rgba(255,255,255,.35);
-  }
-  .panel-title{font-weight:800;color:#111827;font-size:18px;display:flex;align-items:center;gap:10px;}
-  .panel-link{color:#6d28d9;text-decoration:none;font-weight:700;}
-  .panel-link:hover{text-decoration:underline;}
-  .panel-body{padding:14px 16px;}
-  .bubble{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;border:1px solid rgba(0,0,0,.06);}
-  .bubble.pink{background:rgba(236,72,153,.10);}
-  .bubble.violet{background:rgba(139,92,246,.10);}
-  .bubble.orange{background:rgba(249,115,22,.10);}
-  .bubble.green{background:rgba(16,185,129,.10);}
-  .small-note{color:#6b7280;font-size:13px;}
-  .ghost{color:#9ca3af;font-size:12px;font-weight:700;}
 
-  .row-item{
-    display:flex;align-items:center;justify-content:space-between;
-    padding:12px 12px;
-    border:1px solid rgba(0,0,0,.06);
-    background:rgba(255,255,255,.55);
+  .db-hero::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image: radial-gradient(rgba(255,255,255,.11) 0.7px, transparent 0.7px);
+    background-size: 18px 18px;
+    opacity:.18;
+    pointer-events:none;
+  }
+
+  .db-hero::after{
+    content:"";
+    position:absolute;
+    right:58px;
+    top:50%;
+    transform:translateY(-50%);
+    width:190px;
+    height:190px;
+    border-radius:50%;
+    background:
+      radial-gradient(circle at 35% 28%, rgba(255,255,255,.55), rgba(255,255,255,.10) 24%, transparent 26%),
+      radial-gradient(circle at 38% 34%, rgba(255,255,255,.16), transparent 45%),
+      linear-gradient(145deg, rgba(189,132,255,.75), rgba(255,126,179,.45) 48%, rgba(42,16,67,.72));
+    box-shadow:
+      inset -18px -24px 50px rgba(22,10,46,.58),
+      0 28px 48px rgba(0,0,0,.18);
+    opacity:.92;
+    pointer-events:none;
+  }
+
+  .db-hero-inner{
+    position:relative;
+    z-index:1;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:18px;
+  }
+
+  .db-kicker{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:16px;
+    color:var(--muted);
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+  }
+
+  .db-kicker-line{
+    width:34px;
+    height:2px;
+    border-radius:999px;
+    background:linear-gradient(90deg, #b57bff, #6ee7ff);
+    opacity:.65;
+  }
+
+  .db-title{
+    margin:0;
+    max-width:760px;
+    font-size:86px;
+    line-height:.9;
+    letter-spacing:-0.065em;
+    font-weight:900;
+    color:var(--text);
+  }
+
+  .db-title .grad{
+    background:linear-gradient(135deg, #8f73ff, #c96cf6 48%, #ff67c5);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+
+  .db-sub{
+    margin:20px 0 0;
+    max-width:700px;
+    color:var(--text-soft);
+    font-size:19px;
+    line-height:1.72;
+  }
+
+  .db-hero-actions{
+    margin-top:26px;
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .db-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    min-height:56px;
+    padding:0 24px;
+    border-radius:999px;
+    border:1px solid var(--border);
+    text-decoration:none;
+    font-size:15px;
+    font-weight:800;
+    transition:.2s ease;
+    white-space:nowrap;
+  }
+
+  .db-btn:hover{ transform:translateY(-2px); }
+
+  .db-btn-primary{
+    color:#fff;
+    background:linear-gradient(135deg, #8f73ff, #ff67c5);
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow:
+      0 16px 32px rgba(181,123,255,.28),
+      inset 0 1px 0 rgba(255,255,255,.14);
+  }
+
+  .db-btn-secondary{
+    color:var(--text);
+    background:rgba(255,255,255,.06);
+    backdrop-filter:blur(10px);
+  }
+
+  .db-btn-secondary:hover{
+    background:rgba(255,255,255,.10);
+    border-color:var(--border-strong);
+  }
+
+  /* ================= STATS ================= */
+  .db-stats{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:16px;
+  }
+
+  .db-stat{
+    position:relative;
+    overflow:hidden;
+    min-height:180px;
+    border-radius:28px;
+    padding:26px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.05)),
+      var(--card);
+    border:1px solid var(--border);
+    box-shadow:0 18px 38px var(--shadow);
+    transition:.22s ease;
+  }
+
+  .db-stat:hover{
+    transform:translateY(-4px);
+    border-color:var(--border-strong);
+    box-shadow:0 28px 46px var(--shadow-strong);
+  }
+
+  .db-stat::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    height:1px;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.14), transparent);
+  }
+
+  .db-stat::after{
+    content:"";
+    position:absolute;
+    top:-36px;
+    left:-36px;
+    width:120px;
+    height:120px;
+    border-radius:26px;
+    filter:blur(14px);
+    opacity:.22;
+  }
+
+  .db-stat.s1::after{ background:#a15cff; }
+  .db-stat.s2::after{ background:#00ffbd; }
+  .db-stat.s3::after{ background:#ffbe55; }
+  .db-stat.s4::after{ background:#ff6cc8; }
+
+  .db-stat-icon{
+    width:58px;
+    height:58px;
+    display:grid;
+    place-items:center;
+    border-radius:20px;
+    margin-bottom:18px;
+    font-size:28px;
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.06);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.03);
+  }
+
+  .db-stat-label{
+    margin-bottom:14px;
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.20em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+
+  .db-stat-value{
+    margin:0 0 10px;
+    font-size:62px;
+    line-height:.95;
+    font-weight:900;
+    letter-spacing:-0.04em;
+  }
+
+  .db-stat.s1 .db-stat-value{
+    background:linear-gradient(135deg, #9e78ff, #d86cff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+
+  .db-stat.s2 .db-stat-value{
+    background:linear-gradient(135deg, #1effc2, #00dca9);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+
+  .db-stat.s3 .db-stat-value{
+    background:linear-gradient(135deg, #ffd05f, #ff9c39);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+
+  .db-stat.s4 .db-stat-value{
+    background:linear-gradient(135deg, #ff80d4, #ff58a9);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+
+  .db-stat-sub{
+    font-size:14px;
+    line-height:1.6;
+    color:var(--text-soft);
+    margin-bottom:12px;
+  }
+
+  .db-pill{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:28px;
+    padding:0 12px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:-0.01em;
+    border:1px solid transparent;
+  }
+
+  .db-pill.purple{
+    color:#dcbcff;
+    background:rgba(158,120,255,.14);
+    border-color:rgba(158,120,255,.24);
+  }
+  .db-pill.green{
+    color:#63ffc5;
+    background:rgba(0,255,189,.12);
+    border-color:rgba(0,255,189,.22);
+  }
+  .db-pill.orange{
+    color:#ffd16d;
+    background:rgba(255,190,85,.12);
+    border-color:rgba(255,190,85,.22);
+  }
+  .db-pill.pink{
+    color:#ff89d6;
+    background:rgba(255,108,200,.12);
+    border-color:rgba(255,108,200,.22);
+  }
+
+  /* ================= TOP GRID ================= */
+  .db-top-grid{
+    display:grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+    gap:20px;
+  }
+
+  .db-card{
+    position:relative;
+    overflow:hidden;
+    border-radius:30px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.04)),
+      var(--card);
+    border:1px solid var(--border);
+    box-shadow:0 18px 38px var(--shadow);
+  }
+
+  .db-card::before{
+    content:"";
+    position:absolute;
+    inset:0 0 auto 0;
+    height:1px;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.14), transparent);
+  }
+
+  .db-card-pad{
+    padding:26px;
+  }
+
+  .db-card-title{
+    font-size:19px;
+    font-weight:900;
+    letter-spacing:-0.02em;
+    color:var(--text);
+    margin:0;
+  }
+
+  .db-card-sub{
+    margin-top:6px;
+    color:var(--text-soft);
+    font-size:14px;
+    line-height:1.65;
+  }
+
+  /* analytics */
+  .db-analytics{
+    min-height:455px;
+  }
+
+  .db-chart-wrap{
+    display:grid;
+    place-items:center;
+    padding:22px 18px 10px;
+  }
+
+  .db-ring{
+    position:relative;
+    width:320px;
+    height:320px;
+    border-radius:50%;
+    background:
+      conic-gradient(
+        #7757ff 0 26%,
+        #a785ff 26% 35%,
+        #11e6a6 35% 45%,
+        #d24cb8 45% 63%,
+        #e0bb56 63% 72%,
+        #10b8e7 72% 81%,
+        #ef7848 81% 100%
+      );
+    box-shadow:
+      0 0 0 4px rgba(0,0,0,.16),
+      0 26px 44px rgba(0,0,0,.22);
+  }
+
+  .db-ring::before{
+    content:"";
+    position:absolute;
+    inset:36px;
+    border-radius:50%;
+    background:var(--card);
+    border:1px solid var(--border);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.02);
+  }
+
+  .db-ring-center{
+    position:absolute;
+    inset:0;
+    display:grid;
+    place-items:center;
+    text-align:center;
+    z-index:2;
+  }
+
+  .db-ring-number{
+    font-size:56px;
+    line-height:.9;
+    font-weight:900;
+    background:linear-gradient(135deg, #a75dff, #ff67c5);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+
+  .db-ring-caption{
+    margin-top:4px;
+    color:var(--text-soft);
+    font-size:15px;
+  }
+
+  .db-legend{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px 18px;
+    padding:6px 8px 0;
+  }
+
+  .db-legend-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    color:var(--text-soft);
+    font-size:14px;
+  }
+
+  .db-dot{
+    width:11px;
+    height:11px;
+    border-radius:50%;
+    flex-shrink:0;
+  }
+
+  /* performance summary */
+  .db-summary{
+    min-height:455px;
+  }
+
+  .db-mini-grid{
+    margin-top:18px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+  }
+
+  .db-mini{
+    min-height:136px;
+    border-radius:22px;
+    padding:20px;
+    background:rgba(255,255,255,.03);
+    border:1px solid var(--border);
+  }
+
+  .db-mini-label{
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:16px;
+  }
+
+  .db-mini-value{
+    font-size:52px;
+    line-height:.95;
+    font-weight:900;
+    letter-spacing:-0.04em;
+    margin-bottom:8px;
+  }
+
+  .db-mini.s-orange .db-mini-value{
+    background:linear-gradient(135deg, #ffd05f, #ff9c39);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+
+  .db-mini.s-violet .db-mini-value{
+    background:linear-gradient(135deg, #9e78ff, #d86cff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+
+  .db-mini.s-cyan .db-mini-value{
+    background:linear-gradient(135deg, #1effc2, #00f0ff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+
+  .db-mini-sub{
+    color:var(--text-soft);
+    font-size:14px;
+    line-height:1.6;
+  }
+
+  .db-progress-group{
+    margin-top:24px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+
+  .db-progress-row{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  .db-progress-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    font-size:14px;
+  }
+
+  .db-progress-head strong{
+    color:var(--text);
+    font-weight:800;
+  }
+
+  .db-progress-head span{
+    color:var(--text-soft);
+    font-weight:800;
+  }
+
+  .db-progress-bar{
+    height:7px;
+    border-radius:999px;
+    background:rgba(255,255,255,.08);
+    overflow:hidden;
+    position:relative;
+  }
+
+  .db-progress-fill{
+    height:100%;
+    border-radius:999px;
+    position:relative;
+  }
+
+  .db-progress-fill::after{
+    content:"";
+    position:absolute;
+    right:0;
+    top:50%;
+    transform:translateY(-50%);
+    width:12px;
+    height:12px;
+    border-radius:50%;
+    background:#fff;
+    box-shadow:0 0 16px rgba(255,255,255,.45);
+  }
+
+  /* ================= LOWER GRID ================= */
+  .db-lower-grid{
+    display:grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .78fr) minmax(0, .62fr);
+    gap:20px;
+    align-items:start;
+  }
+
+  .db-section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:12px;
+    margin-bottom:18px;
+  }
+
+  .db-link-pill{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:38px;
+    padding:0 16px;
+    border-radius:999px;
+    border:1px solid rgba(139,92,246,.34);
+    background:rgba(139,92,246,.10);
+    color:#9f79ff;
+    font-size:14px;
+    font-weight:800;
+    text-decoration:none;
+    white-space:nowrap;
+  }
+
+  .db-link-pill:hover{
+    background:rgba(139,92,246,.16);
+  }
+
+  /* recent internships */
+  .db-list{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+
+  .db-intern-row{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    padding:20px;
+    border-radius:22px;
+    border:1px solid var(--border);
+    background:rgba(255,255,255,.03);
+    position:relative;
+    overflow:hidden;
+  }
+
+  .db-intern-row::before{
+    content:"";
+    position:absolute;
+    left:0;
+    top:12px;
+    bottom:12px;
+    width:4px;
+    border-radius:0 4px 4px 0;
+    background:var(--row-accent, #9e78ff);
+    box-shadow:0 0 14px var(--row-accent, #9e78ff);
+  }
+
+  .db-avatar{
+    width:56px;
+    height:56px;
+    border-radius:18px;
+    display:grid;
+    place-items:center;
+    font-size:28px;
+    font-weight:900;
+    color:#fff;
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.06);
+    flex-shrink:0;
+  }
+
+  .db-intern-main{
+    flex:1;
+    min-width:0;
+  }
+
+  .db-intern-name{
+    font-size:18px;
+    font-weight:900;
+    color:var(--text);
+    line-height:1.3;
+    margin-bottom:4px;
+  }
+
+  .db-intern-meta{
+    font-size:14px;
+    color:var(--text-soft);
+  }
+
+  /* goals side */
+  .db-goals-stack{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+
+  .db-goal-row{
+    padding:18px;
+    border-radius:22px;
+    border:1px solid var(--border);
+    background:rgba(255,255,255,.03);
+  }
+
+  .db-goal-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+  }
+
+  .db-goal-main{
+    display:flex;
+    gap:14px;
+    align-items:center;
+    min-width:0;
+  }
+
+  .db-goal-icon{
+    width:46px;
+    height:46px;
     border-radius:16px;
-    margin-bottom:10px;
+    display:grid;
+    place-items:center;
+    font-size:22px;
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.06);
+    flex-shrink:0;
   }
-  .row-main{font-weight:800;color:#111827;}
-  .row-sub{color:#6b7280;font-size:13px;margin-top:2px;}
-  .pill{
-    padding:7px 12px;border-radius:999px;
-    border:1px solid rgba(0,0,0,.08);
-    background:rgba(255,255,255,.65);
-    font-weight:800;color:#111827;font-size:12px;
-    max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  }
-  .summary-row{
-    display:flex;align-items:center;justify-content:space-between;
-    padding:12px 12px;border-radius:16px;
-    border:1px solid rgba(0,0,0,.06);
-    background:rgba(255,255,255,.55);
-    margin-bottom:10px;
-  }
-  .summary-row span{color:#111827;font-weight:700;}
-  .summary-row b{color:#111827;font-size:16px;}
-  .empty{padding:24px 12px;color:#6b7280;text-align:center;font-weight:700;}
 
-  @media (max-width: 1100px){
-    .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .db-goal-title{
+    font-size:16px;
+    font-weight:800;
+    color:var(--text);
+    line-height:1.4;
   }
-  @media (max-width: 720px){
-    .panel-grid{grid-template-columns:1fr;}
-    .dash-title{font-size:34px;}
+
+  .db-goal-meta{
+    font-size:13px;
+    color:var(--text-soft);
+    margin-top:3px;
   }
+
+  /* streak widget */
+  .db-streak-widget{
+    margin-top:18px;
+    padding-top:18px;
+    border-top:1px solid var(--border);
+  }
+
+  .db-streak-kicker{
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:14px;
+  }
+
+  .db-streak-days{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-bottom:12px;
+  }
+
+  .db-day-box{
+    width:34px;
+    height:34px;
+    border-radius:10px;
+    display:grid;
+    place-items:center;
+    font-size:15px;
+    font-weight:900;
+    color:#fff;
+    background:rgba(255,255,255,.05);
+    border:1px solid var(--border);
+  }
+
+  .db-day-box.active{
+    background:linear-gradient(135deg, #ff9447, #ff6e55);
+    box-shadow:0 0 16px rgba(255,148,71,.24);
+  }
+
+  .db-day-box.empty{
+    color:var(--text-soft);
+    opacity:.55;
+  }
+
+  .db-streak-note{
+    color:var(--text-soft);
+    font-size:14px;
+    line-height:1.6;
+  }
+
+  /* quick actions */
+  .db-actions-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:14px;
+  }
+
+  .db-action{
+    padding:18px 14px;
+    border-radius:22px;
+    border:1px solid var(--border);
+    background:rgba(255,255,255,.03);
+    text-decoration:none;
+    transition:.2s ease;
+    min-height:168px;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+  }
+
+  .db-action:hover{
+    transform:translateY(-3px);
+    border-color:var(--border-strong);
+    background:rgba(255,255,255,.05);
+  }
+
+  .db-action-ico{
+    font-size:34px;
+    margin-bottom:14px;
+  }
+
+  .db-action-title{
+    font-size:15px;
+    font-weight:900;
+    color:var(--text);
+    line-height:1.45;
+    margin-bottom:6px;
+  }
+
+  .db-action-sub{
+    font-size:13px;
+    line-height:1.65;
+    color:var(--text-soft);
+  }
+
+  /* reminders panel */
+  .db-reminders-panel{
+    margin-top:20px;
+  }
+
+  .db-empty-state{
+    min-height:210px;
+    border-radius:22px;
+    border:1px dashed var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:26px;
+    color:var(--text-soft);
+    background:rgba(255,255,255,.02);
+  }
+
+  .db-empty-state .big{
+    font-size:34px;
+    margin-bottom:10px;
+    display:block;
+  }
+
+  /* dark mode */
+  html[data-theme="dark"] .db-page::before{
+    background:
+      radial-gradient(circle at 14% 8%, rgba(181,123,255,0.16), transparent 24%),
+      radial-gradient(circle at 82% 18%, rgba(110,231,255,0.10), transparent 18%),
+      radial-gradient(circle at 84% 84%, rgba(255,126,179,0.08), transparent 18%);
+  }
+
+  html[data-theme="dark"] .db-card,
+  html[data-theme="dark"] .db-stat{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)),
+      rgba(255,255,255,.02);
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow:
+      0 22px 46px rgba(0,0,0,.40),
+      inset 0 1px 0 rgba(255,255,255,.03);
+  }
+
+  html[data-theme="dark"] .db-hero{
+    background:
+      radial-gradient(circle at top left, rgba(255,255,255,.08), transparent 24%),
+      linear-gradient(135deg, rgba(109,120,238,.18), rgba(151,119,239,.18), rgba(240,130,170,.14)),
+      rgba(255,255,255,.03);
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow:
+      0 34px 66px rgba(0,0,0,.45),
+      inset 0 1px 0 rgba(255,255,255,.03);
+  }
+
+  html[data-theme="dark"] .db-hero::after{
+    box-shadow:
+      inset -18px -24px 50px rgba(22,10,46,.62),
+      0 28px 48px rgba(0,0,0,.28);
+  }
+
+  html[data-theme="dark"] .db-mini,
+  html[data-theme="dark"] .db-intern-row,
+  html[data-theme="dark"] .db-goal-row,
+  html[data-theme="dark"] .db-action,
+  html[data-theme="dark"] .db-empty-state{
+    background:rgba(255,255,255,.02);
+    border-color:rgba(255,255,255,.08);
+  }
+
+  /* light mode */
+  html[data-theme="light"] .db-hero{
+    background:
+      radial-gradient(circle at top left, rgba(255,255,255,.55), transparent 24%),
+      linear-gradient(135deg, rgba(148,127,255,.16), rgba(215,159,255,.16), rgba(255,174,211,.18)),
+      var(--card);
+  }
+
+  html[data-theme="light"] .db-title{
+    color:#1e2437;
+  }
+
+  html[data-theme="light"] .db-sub,
+  html[data-theme="light"] .db-card-sub,
+  html[data-theme="light"] .db-stat-sub,
+  html[data-theme="light"] .db-mini-sub,
+  html[data-theme="light"] .db-intern-meta,
+  html[data-theme="light"] .db-goal-meta,
+  html[data-theme="light"] .db-streak-note,
+  html[data-theme="light"] .db-action-sub,
+  html[data-theme="light"] .db-empty-state{
+    color:#5f6883;
+  }
+
+  html[data-theme="light"] .db-card,
+  html[data-theme="light"] .db-stat{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.64), rgba(255,255,255,.40)),
+      var(--card);
+    border:1px solid rgba(110,100,150,.12);
+    box-shadow:0 20px 40px rgba(111,86,155,.08);
+  }
+
+  html[data-theme="light"] .db-mini,
+  html[data-theme="light"] .db-intern-row,
+  html[data-theme="light"] .db-goal-row,
+  html[data-theme="light"] .db-action,
+  html[data-theme="light"] .db-empty-state{
+    background:rgba(255,255,255,.60);
+    border-color:rgba(110,100,150,.12);
+  }
+
+  html[data-theme="light"] .db-btn-secondary{
+    background:rgba(255,255,255,.48);
+  }
+
+  /* responsive */
+  @media (max-width: 1380px){
+    .db-title{ font-size:72px; }
+    .db-top-grid{ grid-template-columns:1fr; }
+    .db-lower-grid{ grid-template-columns:1fr; }
+  }
+
+  @media (max-width: 1120px){
+    .db-stats{ grid-template-columns:repeat(2, 1fr); }
+  }
+
+  @media (max-width: 820px){
+    .db-title{ font-size:48px; }
+    .db-stats{ grid-template-columns:1fr; }
+    .db-mini-grid{ grid-template-columns:1fr; }
+    .db-actions-grid{ grid-template-columns:1fr; }
+    .db-legend{ grid-template-columns:1fr; }
+    .db-ring{ width:260px; height:260px; }
+    .db-ring::before{ inset:30px; }
+    .db-hero::after{ display:none; }
+  }
+
+
+
+
+ 
 </style>
+
+<div class="db-page">
+  <section class="db-hero">
+    <div class="db-hero-inner">
+      <div>
+        <div class="db-kicker">
+          <span class="db-kicker-line"></span>
+          <span>Performance overview</span>
+        </div>
+
+        <h1 class="db-title">
+          Your <span class="grad">Command</span><br>Center
+        </h1>
+
+        <p class="db-sub">
+          Track internships, projects, reminders, streaks, and goals from one ultra-premium professional dashboard.
+        </p>
+
+        <div class="db-hero-actions">
+          <a href="{% url 'add_internship' %}" class="db-btn db-btn-primary">＋ Add Internship</a>
+          <a href="{% url 'add_project' %}" class="db-btn db-btn-secondary">＋ Add Project</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="db-stats">
+    <article class="db-stat s1">
+      <div class="db-stat-icon">💼</div>
+      <div class="db-stat-label">Internships</div>
+      <div class="db-stat-value">{{ total_internships|default:0 }}</div>
+      <div class="db-stat-sub">All tracked applications & updates</div>
+      <span class="db-pill purple">↑ Active tracking</span>
+    </article>
+
+    <article class="db-stat s2">
+      <div class="db-stat-icon">🧩</div>
+      <div class="db-stat-label">Projects</div>
+      <div class="db-stat-value">{{ projects_total|default:0 }}</div>
+      <div class="db-stat-sub">Recruiter-ready builds in progress</div>
+      <span class="db-pill green">↑ {{ projects_completed|default:0 }} complete</span>
+    </article>
+
+    <article class="db-stat s3">
+      <div class="db-stat-icon">🔥</div>
+      <div class="db-stat-label">Current Streak</div>
+      <div class="db-stat-value">{{ streak_current|default:0 }}</div>
+      <div class="db-stat-sub">Consistency powered by daily check-ins</div>
+      <span class="db-pill orange">→ Keep going!</span>
+    </article>
+
+    <article class="db-stat s4">
+      <div class="db-stat-icon">🔔</div>
+      <div class="db-stat-label">Pending Reminders</div>
+      <div class="db-stat-value">{{ reminders_total|default:0 }}</div>
+      <div class="db-stat-sub">Important tasks still awaiting action</div>
+      <span class="db-pill pink">→ Needs attention</span>
+    </article>
+  </section>
+
+  <section class="db-top-grid">
+    <article class="db-card db-analytics">
+      <div class="db-card-pad">
+        <h2 class="db-card-title">Portfolio Analytics</h2>
+        <p class="db-card-sub">Visual breakdown of internships, projects & goals</p>
+
+        <div class="db-chart-wrap">
+          <div class="db-ring">
+            <div class="db-ring-center">
+              <div>
+                <div class="db-ring-number">{{ total_internships|default:0 }}</div>
+                <div class="db-ring-caption">Total</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="db-legend">
+          <div class="db-legend-item"><span class="db-dot" style="background:#7757ff;"></span> Yet to Join</div>
+          <div class="db-legend-item"><span class="db-dot" style="background:#a785ff;"></span> Offer Received</div>
+          <div class="db-legend-item"><span class="db-dot" style="background:#11e6a6;"></span> Joined</div>
+          <div class="db-legend-item"><span class="db-dot" style="background:#d24cb8;"></span> Rejected</div>
+          <div class="db-legend-item"><span class="db-dot" style="background:#e0bb56;"></span> Proj. In Progress</div>
+          <div class="db-legend-item"><span class="db-dot" style="background:#10b8e7;"></span> Goals Completed</div>
+          <div class="db-legend-item"><span class="db-dot" style="background:#ef7848;"></span> Goals Pending</div>
+          <div class="db-legend-item"><span class="db-dot" style="background:#7d5fff;"></span> Proj. Completed</div>
+        </div>
+      </div>
+    </article>
+
+    <article class="db-card db-summary">
+      <div class="db-card-pad">
+        <h2 class="db-card-title">Performance Summary</h2>
+        <p class="db-card-sub">Quick reading of your momentum & completion</p>
+
+        <div class="db-mini-grid">
+          <div class="db-mini s-orange">
+            <div class="db-mini-label">Avg Stipend</div>
+            <div class="db-mini-value">₹{{ avg_stipend|default:0 }}</div>
+            <div class="db-mini-sub">Across all internships</div>
+          </div>
+
+          <div class="db-mini s-orange">
+            <div class="db-mini-label">Best Streak</div>
+            <div class="db-mini-value">{{ streak_best|default:0 }} 🔥</div>
+            <div class="db-mini-sub">Best consistency record</div>
+          </div>
+
+          <div class="db-mini s-cyan">
+            <div class="db-mini-label">Today's Reminders</div>
+            <div class="db-mini-value">{{ today_reminders|length }}</div>
+            <div class="db-mini-sub">Tasks needing attention</div>
+          </div>
+
+          <div class="db-mini s-violet">
+            <div class="db-mini-label">Goals Pending</div>
+            <div class="db-mini-value">{{ pending_goals|default:0 }}</div>
+            <div class="db-mini-sub">Goals still in progress</div>
+          </div>
+        </div>
+
+        <div class="db-progress-group">
+          <div class="db-progress-row">
+            <div class="db-progress-head">
+              <strong>Internship success rate</strong>
+              <span>{{ internship_success_rate|default:0 }}%</span>
+            </div>
+            <div class="db-progress-bar">
+              <div class="db-progress-fill" style="width: {{ internship_success_rate|default:0 }}%; background:linear-gradient(90deg, #a264ff, #ff6fd0);"></div>
+            </div>
+          </div>
+
+          <div class="db-progress-row">
+            <div class="db-progress-head">
+              <strong>Project completion rate</strong>
+              <span>{{ project_completion_rate|default:0 }}%</span>
+            </div>
+            <div class="db-progress-bar">
+              <div class="db-progress-fill" style="width: {{ project_completion_rate|default:0 }}%; background:linear-gradient(90deg, #6a7dff, #42e8ff);"></div>
+            </div>
+          </div>
+
+          <div class="db-progress-row">
+            <div class="db-progress-head">
+              <strong>Goals completion rate</strong>
+              <span>{{ goals_completion_rate|default:0 }}%</span>
+            </div>
+            <div class="db-progress-bar">
+              <div class="db-progress-fill" style="width: {{ goals_completion_rate|default:0 }}%; background:linear-gradient(90deg, #14efb7, #33ffe0);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="db-lower-grid">
+    <article class="db-card">
+      <div class="db-card-pad">
+        <div class="db-section-head">
+          <div>
+            <h2 class="db-card-title">Recent Internships</h2>
+            <p class="db-card-sub">Latest entries in your tracker</p>
+          </div>
+          <a href="{% url 'internship_list' %}" class="db-link-pill">Manage</a>
+        </div>
+
+        <div class="db-list">
+          {% if recent_internships %}
+            {% for internship in recent_internships %}
+              <div class="db-intern-row"
+                   style="
+                     --row-accent:
+                     {% if internship.status == 'joined' %}#18f1c2
+                     {% elif internship.status == 'offer_received' %}#ffca57
+                     {% elif internship.status == 'rejected' %}#ff61c7
+                     {% elif internship.status == 'yet_to_join' %}#8d69ff
+                     {% else %}#b57bff{% endif %};
+                   ">
+                <div class="db-avatar">
+                  {{ internship.company_name|slice:":1"|upper }}
+                </div>
+
+                <div class="db-intern-main">
+                  <div class="db-intern-name">{{ internship.company_name }}</div>
+                  <div class="db-intern-meta">
+                    {{ internship.role|default:"Role not added" }}{% if internship.location %} · {{ internship.location }}{% endif %}
+                  </div>
+                </div>
+
+                <div>
+                  {% if internship.status == "joined" %}
+                    <span class="db-pill green">Joined</span>
+                  {% elif internship.status == "offer_received" %}
+                    <span class="db-pill orange">Offer Accepted</span>
+                  {% elif internship.status == "rejected" %}
+                    <span class="db-pill pink">Rejected</span>
+                  {% elif internship.status == "yet_to_join" %}
+                    <span class="db-pill purple">Yet to Join</span>
+                  {% else %}
+                    <span class="db-pill purple">{{ internship.status }}</span>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="db-empty-state">
+              <div>
+                <span class="big">💼</span>
+                No internships added yet.
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </article>
+
+    <article class="db-card">
+      <div class="db-card-pad">
+        <div class="db-section-head">
+          <div>
+            <h2 class="db-card-title">Recent Goals</h2>
+            <p class="db-card-sub">Latest focus points</p>
+          </div>
+          <a href="{% url 'goals' %}" class="db-link-pill">View all</a>
+        </div>
+
+        <div class="db-goals-stack">
+          {% if recent_goals %}
+            {% for goal in recent_goals %}
+              <div class="db-goal-row">
+                <div class="db-goal-top">
+                  <div class="db-goal-main">
+                    <div class="db-goal-icon">
+                      {% if goal.is_completed %}✅{% else %}⏳{% endif %}
+                    </div>
+                    <div>
+                      <div class="db-goal-title">{{ goal.title }}</div>
+                      <div class="db-goal-meta">
+                        Target:
+                        {% if goal.target_date %}
+                          {{ goal.target_date }}
+                        {% else %}
+                          No date
+                        {% endif %}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    {% if goal.is_completed %}
+                      <span class="db-pill green">Done</span>
+                    {% else %}
+                      <span class="db-pill orange">Pending</span>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="db-empty-state">
+              <div>
+                <span class="big">🎯</span>
+                No goals yet.
+              </div>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="db-streak-widget">
+          <div class="db-streak-kicker">Streak Tracker</div>
+          <div class="db-streak-days">
+            {% for i in "1234567" %}
+              {% if forloop.counter <= streak_current|default:0 %}
+                <div class="db-day-box active">🔥</div>
+              {% else %}
+                <div class="db-day-box empty">–</div>
+              {% endif %}
+            {% endfor %}
+          </div>
+          <div class="db-streak-note">
+            {{ streak_current|default:0 }} day streak - Keep going!
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <div>
+      <article class="db-card">
+        <div class="db-card-pad">
+          <div class="db-section-head">
+            <div>
+              <h2 class="db-card-title">Quick Actions</h2>
+              <p class="db-card-sub">Fast access to key features</p>
+            </div>
+          </div>
+
+          <div class="db-actions-grid">
+            <a href="{% url 'project_list' %}" class="db-action">
+              <div class="db-action-ico">🧩</div>
+              <div class="db-action-title">Projects</div>
+              <div class="db-action-sub">Active builds & portfolio</div>
+            </a>
+
+            <a href="{% url 'streak' %}" class="db-action">
+              <div class="db-action-ico">🔥</div>
+              <div class="db-action-title">Streak</div>
+              <div class="db-action-sub">Daily check-ins</div>
+            </a>
+
+            <a href="{% url 'reminders' %}" class="db-action">
+              <div class="db-action-ico">🔔</div>
+              <div class="db-action-title">Reminders</div>
+              <div class="db-action-sub">Deadlines & tasks</div>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <article class="db-card db-reminders-panel">
+        <div class="db-card-pad">
+          <div class="db-section-head">
+            <div>
+              <h2 class="db-card-title">Upcoming Reminders</h2>
+              <p class="db-card-sub">Your nearest deadlines</p>
+            </div>
+            <a href="{% url 'reminders' %}" class="db-link-pill">View all</a>
+          </div>
+
+          {% if upcoming_reminders %}
+  <div class="db-upcoming-list">
+    {% for reminder in upcoming_reminders %}
+      <div class="db-upcoming-item">
+        <div class="db-upcoming-left">
+          <div class="db-upcoming-icon">🔔</div>
+
+          <div class="db-upcoming-content">
+            <div class="db-upcoming-title">{{ reminder.title }}</div>
+            <div class="db-upcoming-meta">
+              {% if reminder.reminder_date %}{{ reminder.reminder_date }}{% endif %}
+              {% if reminder.reminder_time %} · {{ reminder.reminder_time }}{% endif %}
+            </div>
+          </div>
+        </div>
+
+        <span class="db-pill purple db-upcoming-badge">Upcoming</span>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+            <div class="db-empty-state">
+              <div>
+                <span class="big">🎉</span>
+                No upcoming reminders right now.<br>
+                You're all caught up!
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </article>
+    </div>
+  </section>
+</div>
 {% endblock %}

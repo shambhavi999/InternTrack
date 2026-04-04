@@ -1,34 +1,370 @@
 {% extends "base.html" %}
-
 {% block title %}Delete Internship{% endblock %}
 
 {% block content %}
+<style>
+  .di-page{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    gap:24px;
+  }
 
-<div class="topbar">
-  <div>
-    <h1 class="title">Delete Internship</h1>
-    <p class="subtitle">
-      You’re about to remove <b>{{ internship.company_name }}</b>. This can’t be undone.
-    </p>
-  </div>
+  .di-page::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:-1;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(181,123,255,0.15), transparent 22%),
+      radial-gradient(circle at 86% 18%, rgba(110,231,255,0.08), transparent 18%),
+      radial-gradient(circle at 82% 82%, rgba(255,126,179,0.10), transparent 16%);
+    filter:blur(10px);
+    opacity:.82;
+  }
+
+  .di-hero{
+    position:relative;
+    overflow:hidden;
+    border-radius:34px;
+    padding:34px 34px 30px;
+    background:
+      radial-gradient(circle at top left, rgba(255,255,255,.20), transparent 24%),
+      linear-gradient(135deg, rgba(109,120,238,.16), rgba(151,119,239,.16), rgba(240,130,170,.14)),
+      var(--card);
+    border:1px solid var(--border);
+    box-shadow:0 24px 46px var(--shadow);
+  }
+
+  .di-hero::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image: radial-gradient(rgba(255,255,255,.10) 0.7px, transparent 0.7px);
+    background-size:18px 18px;
+    opacity:.16;
+    pointer-events:none;
+  }
+
+  .di-hero-inner{
+    position:relative;
+    z-index:1;
+  }
+
+  .di-kicker{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:16px;
+    color:var(--muted);
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+  }
+
+  .di-kicker-line{
+    width:34px;
+    height:2px;
+    border-radius:999px;
+    background:linear-gradient(90deg, #ff8dbf, #ff6a88);
+    opacity:.75;
+  }
+
+  .di-title{
+    margin:0;
+    max-width:760px;
+    font-size:66px;
+    line-height:.95;
+    letter-spacing:-0.065em;
+    font-weight:900;
+    color:var(--text);
+  }
+
+  .di-title .grad{
+    background:linear-gradient(135deg, #ff98c2, #ff6a88 55%, #ff855f);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+
+  .di-sub{
+    margin:18px 0 0;
+    max-width:760px;
+    color:var(--text-soft);
+    font-size:18px;
+    line-height:1.72;
+  }
+
+  .di-card{
+    position:relative;
+    overflow:hidden;
+    border-radius:30px;
+    padding:28px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.05)),
+      var(--card);
+    border:1px solid rgba(255,95,143,.16);
+    box-shadow:0 18px 38px var(--shadow);
+  }
+
+  .di-card::before{
+    content:"";
+    position:absolute;
+    left:0;
+    top:18px;
+    bottom:18px;
+    width:4px;
+    border-radius:0 4px 4px 0;
+    background:linear-gradient(180deg, #ff8dbf, #ff6a88);
+    box-shadow:0 0 18px rgba(255,106,136,.45);
+  }
+
+  .di-card-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:18px;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+  }
+
+  .di-card-title{
+    margin:0 0 8px;
+    font-size:44px;
+    line-height:.96;
+    letter-spacing:-0.045em;
+    font-weight:900;
+    color:var(--text);
+    word-break:break-word;
+  }
+
+  .di-role{
+    color:var(--text-soft);
+    font-size:18px;
+    line-height:1.6;
+    font-weight:700;
+  }
+
+  .di-alert{
+    border-radius:22px;
+    padding:18px 20px;
+    background:rgba(255,91,162,.08);
+    border:1px solid rgba(255,91,162,.18);
+    color:var(--text);
+    font-size:16px;
+    line-height:1.75;
+    margin-bottom:22px;
+  }
+
+  .di-alert strong{
+    color:#ff8dbf;
+    font-weight:900;
+  }
+
+  .di-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:16px;
+    margin-bottom:22px;
+  }
+
+  .di-box{
+    border-radius:22px;
+    padding:18px 18px 16px;
+    background:rgba(255,255,255,.04);
+    border:1px solid var(--border);
+  }
+
+  .di-box-label{
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:10px;
+  }
+
+  .di-box-value{
+    font-size:17px;
+    line-height:1.65;
+    color:var(--text);
+    font-weight:800;
+    word-break:break-word;
+  }
+
+  .di-actions{
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+    margin-top:4px;
+  }
+
+  .di-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    min-height:56px;
+    padding:0 24px;
+    border-radius:999px;
+    border:1px solid var(--border);
+    text-decoration:none;
+    font-size:15px;
+    font-weight:800;
+    transition:.2s ease;
+    white-space:nowrap;
+    cursor:pointer;
+  }
+
+  .di-btn:hover{
+    transform:translateY(-2px);
+  }
+
+  .di-btn-danger{
+    color:#fff;
+    background:linear-gradient(135deg, #ff7aa8, #ff5f8f);
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow:
+      0 16px 32px rgba(255,95,143,.22),
+      inset 0 1px 0 rgba(255,255,255,.14);
+  }
+
+  .di-btn-secondary{
+    color:var(--text);
+    background:rgba(255,255,255,.06);
+    backdrop-filter:blur(10px);
+  }
+
+  .di-btn-secondary:hover{
+    background:rgba(255,255,255,.10);
+    border-color:var(--border-strong);
+  }
+
+  html[data-theme="dark"] .di-hero{
+    background:
+      radial-gradient(circle at top left, rgba(255,255,255,.08), transparent 24%),
+      linear-gradient(135deg, rgba(109,120,238,.18), rgba(151,119,239,.18), rgba(240,130,170,.14)),
+      rgba(255,255,255,.03);
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow:
+      0 34px 66px rgba(0,0,0,.45),
+      inset 0 1px 0 rgba(255,255,255,.03);
+  }
+
+  html[data-theme="dark"] .di-card{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)),
+      rgba(255,255,255,.02);
+    border:1px solid rgba(255,95,143,.16);
+    box-shadow:
+      0 22px 46px rgba(0,0,0,.40),
+      inset 0 1px 0 rgba(255,255,255,.03);
+  }
+
+  html[data-theme="dark"] .di-box{
+    background:rgba(255,255,255,.02);
+    border-color:rgba(255,255,255,.08);
+  }
+
+  html[data-theme="light"] .di-hero{
+    background:
+      radial-gradient(circle at top left, rgba(255,255,255,.55), transparent 24%),
+      linear-gradient(135deg, rgba(255,188,214,.26), rgba(255,143,195,.20), rgba(255,174,211,.18)),
+      var(--card);
+  }
+
+  html[data-theme="light"] .di-title{
+    color:#1f2438;
+  }
+
+  html[data-theme="light"] .di-sub,
+  html[data-theme="light"] .di-role{
+    color:#5f6883;
+  }
+
+  html[data-theme="light"] .di-card{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.68), rgba(255,255,255,.44)),
+      var(--card);
+    border:1px solid rgba(255,95,143,.14);
+    box-shadow:0 20px 40px rgba(111,86,155,.08);
+  }
+
+  html[data-theme="light"] .di-box{
+    background:rgba(255,255,255,.70);
+    border-color:rgba(110,100,150,.12);
+  }
+
+  @media (max-width: 1100px){
+    .di-title{ font-size:52px; }
+    .di-grid{ grid-template-columns:1fr; }
+  }
+
+  @media (max-width: 860px){
+    .di-title{ font-size:40px; }
+    .di-card-title{ font-size:34px; }
+  }
+</style>
+
+<div class="di-page">
+  <section class="di-hero">
+    <div class="di-hero-inner">
+      <div class="di-kicker">
+        <span class="di-kicker-line"></span>
+        <span>Internship Removal</span>
+      </div>
+      <h1 class="di-title">Delete <span class="grad">internship</span></h1>
+      <p class="di-sub">
+        Remove an internship entry from your tracker carefully. This action is permanent and cannot be undone later.
+      </p>
+    </div>
+  </section>
+
+  <section class="di-card">
+    <div class="di-card-top">
+      <div>
+        <h2 class="di-card-title">{{ internship.company_name }}</h2>
+        <div class="di-role">{{ internship.role }}</div>
+      </div>
+    </div>
+
+    <div class="di-alert">
+      You are about to permanently delete <strong>{{ internship.company_name }}</strong> from your internship tracker.
+      Please confirm only if you are sure.
+    </div>
+
+    <div class="di-grid">
+      <div class="di-box">
+        <div class="di-box-label">Location</div>
+        <div class="di-box-value">{{ internship.location }}</div>
+      </div>
+
+      <div class="di-box">
+        <div class="di-box-label">Status</div>
+        <div class="di-box-value">{{ internship.status }}</div>
+      </div>
+
+      <div class="di-box">
+        <div class="di-box-label">Applied Date</div>
+        <div class="di-box-value">
+          {% if internship.applied_date %}
+            {{ internship.applied_date|date:"F d, Y" }}
+          {% else %}
+            Not added
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="di-actions">
+        <button type="submit" class="di-btn di-btn-danger">🗑 Delete Permanently</button>
+        <a href="{% url 'internship_list' %}" class="di-btn di-btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </section>
 </div>
-
-<hr class="divider">
-
-<div class="card" style="padding: 28px;">
-  <h2 style="margin:0 0 10px 0; color: var(--text);">
-    Are you sure you want to delete <span style="color: var(--coral);">{{ internship.company_name }}</span>?
-  </h2>
-
-  <form method="POST" style="margin-top:18px;">
-    {% csrf_token %}
-
-    <button type="submit" class="btn btn-delete" style="padding: 12px 18px;">
-      🗑️ Yes, Delete
-    </button>
-
-    <a href="/" class="btn-link" style="margin-left:14px;">← Cancel</a>
-  </form>
-</div>
-
 {% endblock %}

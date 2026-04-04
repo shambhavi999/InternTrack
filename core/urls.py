@@ -28,6 +28,12 @@ urlpatterns = [
     path("reminders/add/", views.add_reminder, name="add_reminder"),
     path("reminders/toggle/<int:pk>/", views.toggle_reminder, name="toggle_reminder"),
     path("reminders/delete/<int:pk>/", views.delete_reminder, name="delete_reminder"),
+    path("goals/", views.goals_view, name="goals"),
+    path("goals/add/", views.add_goal, name="add_goal"),
+    path("goals/toggle/<int:pk>/", views.toggle_goal, name="toggle_goal"),
+    path("goals/delete/<int:pk>/", views.delete_goal, name="delete_goal"),
+    path("signup/", views.signup_view, name="signup"),
+
 
 
 ]

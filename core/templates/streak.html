@@ -2,77 +2,790 @@
 {% block title %}Streak{% endblock %}
 
 {% block content %}
-<div class="page-head">
-  <div>
-    <div class="page-kicker">🔥 STREAK</div>
-    <h1 class="page-h1">Consistency tracker</h1>
-    <p class="page-sub">
-      Stay motivated by tracking your daily consistency and momentum.
-      Build a strong habit around your internship preparation.
-    </p>
-  </div>
-</div>
+<style>
+  .sp-page{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    gap:22px;
+  }
 
-<div class="stats-row">
-  <div class="stat-pro">
-    <div class="stat-top">
-      <div class="stat-name">Current streak</div>
-      <div class="stat-badge soft">🔥</div>
+  .sp-page::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:-1;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(181,123,255,0.15), transparent 22%),
+      radial-gradient(circle at 86% 18%, rgba(110,231,255,0.08), transparent 18%),
+      radial-gradient(circle at 82% 82%, rgba(255,126,179,0.10), transparent 16%);
+    filter:blur(10px);
+    opacity:.82;
+  }
+
+  /* ================= HERO ================= */
+  .sp-hero{
+    position:relative;
+    overflow:hidden;
+    border-radius:34px;
+    padding:34px 34px 30px;
+    background:
+      radial-gradient(circle at top left, rgba(255,255,255,.20), transparent 24%),
+      linear-gradient(135deg, rgba(109,120,238,.16), rgba(151,119,239,.16), rgba(240,130,170,.14)),
+      var(--card);
+    border:1px solid var(--border);
+    box-shadow:0 24px 46px var(--shadow);
+  }
+
+  .sp-hero::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image: radial-gradient(rgba(255,255,255,.10) 0.7px, transparent 0.7px);
+    background-size:18px 18px;
+    opacity:.16;
+    pointer-events:none;
+  }
+
+  .sp-hero::after{
+    content:"";
+    position:absolute;
+    right:58px;
+    top:50%;
+    transform:translateY(-50%);
+    width:184px;
+    height:184px;
+    border-radius:50%;
+    background:
+      radial-gradient(circle at 35% 28%, rgba(255,255,255,.56), rgba(255,255,255,.10) 24%, transparent 26%),
+      radial-gradient(circle at 38% 34%, rgba(255,255,255,.14), transparent 46%),
+      linear-gradient(145deg, rgba(189,132,255,.78), rgba(255,126,179,.45) 48%, rgba(42,16,67,.72));
+    box-shadow:
+      inset -18px -24px 50px rgba(22,10,46,.58),
+      0 28px 48px rgba(0,0,0,.18);
+    opacity:.92;
+    pointer-events:none;
+  }
+
+  .sp-hero-inner{
+    position:relative;
+    z-index:1;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:18px;
+  }
+
+  .sp-kicker{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:16px;
+    color:var(--muted);
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+  }
+
+  .sp-kicker-line{
+    width:34px;
+    height:2px;
+    border-radius:999px;
+    background:linear-gradient(90deg, #b57bff, #6ee7ff);
+    opacity:.65;
+  }
+
+  .sp-title{
+    margin:0;
+    max-width:760px;
+    font-size:76px;
+    line-height:.93;
+    letter-spacing:-0.065em;
+    font-weight:900;
+    color:var(--text);
+  }
+
+  .sp-title .grad{
+    background:linear-gradient(135deg, #8f73ff, #c96cf6 50%, #ff67c5);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+
+  .sp-sub{
+    margin:18px 0 0;
+    max-width:760px;
+    color:var(--text-soft);
+    font-size:18px;
+    line-height:1.72;
+  }
+
+  .sp-actions{
+    margin-top:26px;
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .sp-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    min-height:56px;
+    padding:0 24px;
+    border-radius:999px;
+    border:1px solid var(--border);
+    text-decoration:none;
+    font-size:15px;
+    font-weight:800;
+    transition:.2s ease;
+    white-space:nowrap;
+    cursor:pointer;
+  }
+
+  .sp-btn:hover{ transform:translateY(-2px); }
+
+  .sp-btn-primary{
+    color:#fff;
+    background:linear-gradient(135deg, #8f73ff, #ff67c5);
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow:
+      0 16px 32px rgba(181,123,255,.28),
+      inset 0 1px 0 rgba(255,255,255,.14);
+  }
+
+  .sp-btn-secondary{
+    color:var(--text);
+    background:rgba(255,255,255,.06);
+    backdrop-filter:blur(10px);
+  }
+
+  .sp-btn-secondary:hover{
+    background:rgba(255,255,255,.10);
+    border-color:var(--border-strong);
+  }
+
+  /* ================= STATS ================= */
+  .sp-stats{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:16px;
+  }
+
+  .sp-stat{
+    position:relative;
+    overflow:hidden;
+    min-height:182px;
+    border-radius:28px;
+    padding:24px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.05)),
+      var(--card);
+    border:1px solid var(--border);
+    box-shadow:0 18px 38px var(--shadow);
+    transition:.22s ease;
+  }
+
+  .sp-stat:hover{
+    transform:translateY(-4px);
+    border-color:var(--border-strong);
+    box-shadow:0 28px 46px var(--shadow-strong);
+  }
+
+  .sp-stat::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    height:1px;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.14), transparent);
+  }
+
+  .sp-stat::after{
+    content:"";
+    position:absolute;
+    top:-36px;
+    right:-36px;
+    width:110px;
+    height:110px;
+    border-radius:50%;
+    filter:blur(18px);
+    opacity:.22;
+  }
+
+  .sp-stat.s1::after{ background:#ff9e46; }
+  .sp-stat.s2::after{ background:#ffd05f; }
+  .sp-stat.s3::after{ background:#18f1c2; }
+
+  .sp-stat-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:12px;
+    margin-bottom:16px;
+  }
+
+  .sp-stat-label{
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.20em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+
+  .sp-stat-icon{
+    width:52px;
+    height:52px;
+    border-radius:18px;
+    display:grid;
+    place-items:center;
+    font-size:25px;
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.06);
+  }
+
+  .sp-stat-value{
+    margin:0 0 10px;
+    font-size:58px;
+    line-height:.95;
+    font-weight:900;
+    letter-spacing:-0.04em;
+  }
+
+  .sp-stat.s1 .sp-stat-value{
+    background:linear-gradient(135deg, #ffb24d, #ff7b39);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+  .sp-stat.s2 .sp-stat-value{
+    background:linear-gradient(135deg, #ffd05f, #ff9c39);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+  .sp-stat.s3 .sp-stat-value{
+    background:linear-gradient(135deg, #1effc2, #00dca9);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+
+  .sp-stat-sub{
+    font-size:14px;
+    line-height:1.65;
+    color:var(--text-soft);
+  }
+
+  /* ================= GRID ================= */
+  .sp-grid{
+    display:grid;
+    grid-template-columns:minmax(0, 1.35fr) minmax(320px, .85fr);
+    gap:18px;
+    align-items:start;
+  }
+
+  .sp-card{
+    position:relative;
+    overflow:hidden;
+    border-radius:30px;
+    padding:26px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.05)),
+      var(--card);
+    border:1px solid var(--border);
+    box-shadow:0 18px 38px var(--shadow);
+  }
+
+  .sp-card-title{
+    margin:0 0 10px;
+    font-size:32px;
+    line-height:1.05;
+    font-weight:900;
+    letter-spacing:-0.04em;
+    color:var(--text);
+  }
+
+  .sp-card-sub{
+    margin:0 0 20px;
+    color:var(--text-soft);
+    font-size:16px;
+    line-height:1.75;
+  }
+
+  /* ================= CHECKIN CARD ================= */
+  .sp-checkin-box{
+    border-radius:24px;
+    padding:20px;
+    background:rgba(255,255,255,.04);
+    border:1px solid var(--border);
+    margin-bottom:20px;
+  }
+
+  .sp-last{
+    font-size:16px;
+    line-height:1.7;
+    color:var(--text-soft);
+    margin-bottom:16px;
+  }
+
+  .sp-last strong{
+    color:var(--text);
+    font-weight:900;
+  }
+
+  .sp-check-btn{
+    min-height:58px;
+    padding:0 24px;
+    border:none;
+    border-radius:18px;
+    font-size:16px;
+    font-weight:900;
+    cursor:pointer;
+    transition:.2s ease;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+  }
+
+  .sp-check-btn.done{
+    color:#0b6c50;
+    background:linear-gradient(135deg, rgba(24,241,194,.20), rgba(110,231,255,.18));
+    border:1px solid rgba(24,241,194,.24);
+  }
+
+  .sp-check-btn.active{
+    color:#fff;
+    background:linear-gradient(135deg, #8f73ff, #ff67c5);
+    box-shadow:0 14px 28px rgba(181,123,255,.24);
+  }
+
+  .sp-check-btn:hover{
+    transform:translateY(-2px);
+  }
+
+  .sp-mood{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:18px;
+  }
+
+  .sp-pill{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:40px;
+    padding:0 16px;
+    border-radius:999px;
+    font-size:14px;
+    font-weight:800;
+    border:1px solid var(--border);
+    background:rgba(255,255,255,.05);
+    color:var(--text);
+  }
+
+  .sp-pill.active{
+    background:linear-gradient(135deg, rgba(143,115,255,.18), rgba(255,103,197,.16));
+    border-color:rgba(143,115,255,.28);
+  }
+
+  .sp-track-wrap{
+    margin-top:22px;
+    padding-top:20px;
+    border-top:1px solid var(--border);
+  }
+
+  .sp-track-label{
+    font-size:13px;
+    font-weight:900;
+    letter-spacing:.20em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:14px;
+  }
+
+  .sp-track{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:14px;
+  }
+
+  .sp-day{
+    width:52px;
+    height:52px;
+    border-radius:16px;
+    display:grid;
+    place-items:center;
+    font-size:20px;
+    font-weight:900;
+    border:1px solid var(--border);
+    background:rgba(255,255,255,.04);
+    color:var(--text-soft);
+  }
+
+  .sp-day.filled{
+    color:#fff;
+    background:linear-gradient(135deg, #ffad4b, #ff7f42);
+    border-color:transparent;
+    box-shadow:0 14px 24px rgba(255,146,72,.22);
+  }
+
+  .sp-day.empty{
+    color:var(--muted);
+  }
+
+  .sp-track-note{
+    font-size:16px;
+    color:var(--text-soft);
+    line-height:1.7;
+  }
+
+  /* ================= INSIGHTS ================= */
+  .sp-insight-grid{
+    display:grid;
+    gap:14px;
+    margin-bottom:20px;
+  }
+
+  .sp-insight-box{
+    border-radius:22px;
+    padding:18px;
+    background:rgba(255,255,255,.04);
+    border:1px solid var(--border);
+  }
+
+  .sp-insight-label{
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:10px;
+  }
+
+  .sp-insight-value{
+    font-size:38px;
+    line-height:1;
+    font-weight:900;
+    letter-spacing:-0.04em;
+    color:var(--text);
+    margin-bottom:8px;
+  }
+
+  .sp-insight-value.grad1{
+    background:linear-gradient(135deg, #ffb24d, #ff7b39);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+
+  .sp-insight-value.grad2{
+    background:linear-gradient(135deg, #ffd05f, #ff9c39);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+
+  .sp-insight-value.grad3{
+    background:linear-gradient(135deg, #1effc2, #00dca9);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+
+  .sp-insight-sub{
+    font-size:14px;
+    color:var(--text-soft);
+    line-height:1.7;
+  }
+
+  .sp-rule{
+    height:1px;
+    background:var(--border);
+    margin:20px 0;
+  }
+
+  .sp-mini-list{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+
+  .sp-mini-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:14px 16px;
+    border-radius:18px;
+    border:1px solid var(--border);
+    background:rgba(255,255,255,.04);
+  }
+
+  .sp-mini-item span:first-child{
+    color:var(--text-soft);
+    font-size:14px;
+    font-weight:700;
+  }
+
+  .sp-mini-item span:last-child{
+    color:var(--text);
+    font-size:15px;
+    font-weight:900;
+  }
+
+  /* ================= THEME ================= */
+  html[data-theme="dark"] .sp-hero{
+    background:
+      radial-gradient(circle at top left, rgba(255,255,255,.08), transparent 24%),
+      linear-gradient(135deg, rgba(109,120,238,.18), rgba(151,119,239,.18), rgba(240,130,170,.14)),
+      rgba(255,255,255,.03);
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow:
+      0 34px 66px rgba(0,0,0,.45),
+      inset 0 1px 0 rgba(255,255,255,.03);
+  }
+
+  html[data-theme="dark"] .sp-card,
+  html[data-theme="dark"] .sp-stat{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)),
+      rgba(255,255,255,.02);
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow:
+      0 22px 46px rgba(0,0,0,.40),
+      inset 0 1px 0 rgba(255,255,255,.03);
+  }
+
+  html[data-theme="dark"] .sp-checkin-box,
+  html[data-theme="dark"] .sp-insight-box,
+  html[data-theme="dark"] .sp-mini-item{
+    background:rgba(255,255,255,.02);
+    border-color:rgba(255,255,255,.08);
+  }
+
+  html[data-theme="light"] .sp-hero{
+    background:
+      radial-gradient(circle at top left, rgba(255,255,255,.55), transparent 24%),
+      linear-gradient(135deg, rgba(148,127,255,.16), rgba(215,159,255,.16), rgba(255,174,211,.18)),
+      var(--card);
+  }
+
+  html[data-theme="light"] .sp-title{
+    color:#1f2438;
+  }
+
+  html[data-theme="light"] .sp-sub,
+  html[data-theme="light"] .sp-stat-sub,
+  html[data-theme="light"] .sp-card-sub,
+  html[data-theme="light"] .sp-last,
+  html[data-theme="light"] .sp-track-note,
+  html[data-theme="light"] .sp-insight-sub,
+  html[data-theme="light"] .sp-mini-item span:first-child{
+    color:#5f6883;
+  }
+
+  html[data-theme="light"] .sp-card,
+  html[data-theme="light"] .sp-stat{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.64), rgba(255,255,255,.40)),
+      var(--card);
+    border:1px solid rgba(110,100,150,.12);
+    box-shadow:0 20px 40px rgba(111,86,155,.08);
+  }
+
+  html[data-theme="light"] .sp-checkin-box,
+  html[data-theme="light"] .sp-insight-box,
+  html[data-theme="light"] .sp-mini-item{
+    background:rgba(255,255,255,.62);
+    border-color:rgba(110,100,150,.12);
+  }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width: 1350px){
+    .sp-title{ font-size:64px; }
+  }
+
+  @media (max-width: 1100px){
+    .sp-stats{ grid-template-columns:1fr; }
+    .sp-grid{ grid-template-columns:1fr; }
+    .sp-hero::after{ display:none; }
+  }
+
+  @media (max-width: 860px){
+    .sp-title{ font-size:46px; }
+    .sp-actions{ flex-direction:column; align-items:flex-start; }
+    .sp-day{ width:48px; height:48px; }
+  }
+</style>
+
+<div class="sp-page">
+  <section class="sp-hero">
+    <div class="sp-hero-inner">
+      <div>
+        <div class="sp-kicker">
+          <span class="sp-kicker-line"></span>
+          <span>Habit System</span>
+        </div>
+
+        <h1 class="sp-title">
+          Consistency <span class="grad">tracker</span>
+        </h1>
+
+        <p class="sp-sub">
+          Stay motivated by tracking your daily consistency and momentum. Build a premium preparation habit around internships, projects, and discipline.
+        </p>
+
+        <div class="sp-actions">
+          <a href="{% url 'dashboard' %}" class="sp-btn sp-btn-secondary">↗ Back to Dashboard</a>
+        </div>
+      </div>
     </div>
-    <div class="stat-value">{{ streak_current }}</div>
-    <div class="stat-foot">Keep showing up daily</div>
-  </div>
+  </section>
 
-  <div class="stat-pro">
-    <div class="stat-top">
-      <div class="stat-name">Best streak</div>
-      <div class="stat-badge soft">🏆</div>
+  <section class="sp-stats">
+    <article class="sp-stat s1">
+      <div class="sp-stat-top">
+        <div class="sp-stat-label">Current Streak</div>
+        <div class="sp-stat-icon">🔥</div>
+      </div>
+      <div class="sp-stat-value">{{ current_streak|default:0 }}</div>
+      <div class="sp-stat-sub">Keep showing up daily and build uninterrupted momentum.</div>
+    </article>
+
+    <article class="sp-stat s2">
+      <div class="sp-stat-top">
+        <div class="sp-stat-label">Best Streak</div>
+        <div class="sp-stat-icon">🏆</div>
+      </div>
+      <div class="sp-stat-value">{{ best_streak|default:0 }}</div>
+      <div class="sp-stat-sub">Your highest consistency record so far.</div>
+    </article>
+
+    <article class="sp-stat s3">
+      <div class="sp-stat-top">
+        <div class="sp-stat-label">Check-in Status</div>
+        <div class="sp-stat-icon">✅</div>
+      </div>
+      <div class="sp-stat-value">
+        {% if checked_in_today %}
+          Done
+        {% else %}
+          Open
+        {% endif %}
+      </div>
+      <div class="sp-stat-sub">Track whether today’s consistency check-in is completed.</div>
+    </article>
+  </section>
+
+  <section class="sp-grid">
+    <div class="sp-card">
+      <h2 class="sp-card-title">Daily check-in</h2>
+      <p class="sp-card-sub">
+        Check in once every day to maintain your streak. Missing too many days breaks the rhythm, so use this space as your daily reset button.
+      </p>
+
+      <div class="sp-checkin-box">
+        <div class="sp-last">
+          Last check-in:
+          <strong>
+            {% if last_check_in %}
+              {{ last_check_in }}
+            {% else %}
+              No check-in yet
+            {% endif %}
+          </strong>
+        </div>
+
+        <form method="post">
+          {% csrf_token %}
+          {% if checked_in_today %}
+            <button type="button" class="sp-check-btn done">☑ Checked In Today</button>
+          {% else %}
+            <button type="submit" class="sp-check-btn active">🔥 Check In Today</button>
+          {% endif %}
+        </form>
+
+        <div class="sp-mood">
+          <span class="sp-pill active">Daily consistency</span>
+          <span class="sp-pill">Momentum</span>
+          <span class="sp-pill">Discipline</span>
+        </div>
+      </div>
+
+      <div class="sp-track-wrap">
+        <div class="sp-track-label">Streak tracker</div>
+
+        <div class="sp-track">
+          {% for i in "1234567" %}
+            {% if forloop.counter <= current_streak %}
+              <div class="sp-day filled">🔥</div>
+            {% else %}
+              <div class="sp-day empty">–</div>
+            {% endif %}
+          {% endfor %}
+        </div>
+
+        <div class="sp-track-note">
+          {{ current_streak|default:0 }} day streak — keep going and protect your momentum.
+        </div>
+      </div>
     </div>
-    <div class="stat-value">{{ streak_best }}</div>
-    <div class="stat-foot">Your highest consistency record</div>
-  </div>
-</div>
 
-<div class="panel-card" style="margin-top:20px; padding:28px; border-radius:22px; background:var(--card); border:1px solid var(--border); box-shadow:0 18px 35px var(--shadow);">
-  <h2 style="margin-top:0; font-size:28px;">Daily check-in</h2>
-  <p style="color:var(--muted); line-height:1.7; font-size:16px;">
-    Check in once every day to maintain your streak. Missing more than one day resets it.
-  </p>
+    <div class="sp-card">
+      <h2 class="sp-card-title">Streak insights</h2>
+      <p class="sp-card-sub">
+        A quick snapshot of your consistency habits and preparation discipline.
+      </p>
 
-  {% if last_check_in %}
-    <p style="margin-top:12px; color:var(--muted);">
-      Last check-in: <strong>{{ last_check_in }}</strong>
-    </p>
-  {% else %}
-    <p style="margin-top:12px; color:var(--muted);">
-      No check-in yet. Start today.
-    </p>
-  {% endif %}
+      <div class="sp-insight-grid">
+        <div class="sp-insight-box">
+          <div class="sp-insight-label">Current streak score</div>
+          <div class="sp-insight-value grad1">{{ current_streak|default:0 }}</div>
+          <div class="sp-insight-sub">Days of uninterrupted check-ins in your current run.</div>
+        </div>
 
-  {% if message %}
-    <div style="margin-top:16px; padding:12px 14px; border-radius:14px; background:rgba(44,94,188,0.08); border:1px solid var(--border); font-weight:700;">
-      {{ message }}
+        <div class="sp-insight-box">
+          <div class="sp-insight-label">Best consistency</div>
+          <div class="sp-insight-value grad2">{{ best_streak|default:0 }}</div>
+          <div class="sp-insight-sub">Your strongest historical streak record.</div>
+        </div>
+
+        <div class="sp-insight-box">
+          <div class="sp-insight-label">Today</div>
+          <div class="sp-insight-value grad3">
+            {% if checked_in_today %}Ready{% else %}Pending{% endif %}
+          </div>
+          <div class="sp-insight-sub">Today’s check-in status for maintaining the habit loop.</div>
+        </div>
+      </div>
+
+      <div class="sp-rule"></div>
+
+      <div class="sp-mini-list">
+        <div class="sp-mini-item">
+          <span>Last activity</span>
+          <span>
+            {% if last_check_in %}
+              {{ last_check_in }}
+            {% else %}
+              No check-in yet
+            {% endif %}
+          </span>
+        </div>
+
+        <div class="sp-mini-item">
+          <span>Current momentum</span>
+          <span>{{ current_streak|default:0 }} days</span>
+        </div>
+
+        <div class="sp-mini-item">
+          <span>Best record</span>
+          <span>{{ best_streak|default:0 }} days</span>
+        </div>
+      </div>
     </div>
-  {% endif %}
-
-  <form method="POST" style="margin-top:20px;">
-    {% csrf_token %}
-    {% if checked_in_today %}
-      <button type="submit" class="btn-pro btn-pro-ghost" disabled style="opacity:.65; cursor:not-allowed;">
-        ✅ Checked In Today
-      </button>
-    {% else %}
-      <button type="submit" class="btn-pro btn-pro-primary">
-        🔥 Check In Today
-      </button>
-    {% endif %}
-  </form>
-
-  <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:22px;">
-    <div class="chip active">Daily consistency</div>
-    <div class="chip">Momentum</div>
-    <div class="chip">Discipline</div>
-  </div>
+  </section>
 </div>
 {% endblock %}
-
