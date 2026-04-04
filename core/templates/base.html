@@ -895,8 +895,16 @@ select option {
 select:focus {
     border-color: #a855f7;
     box-shadow: 0 0 10px rgba(168,85,247,0.5);
+
 }
 
+.logout-link{
+  width: 100%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
   
   </style>
 </head>
@@ -995,13 +1003,20 @@ select:focus {
       </div>
 
       <div class="sidebar-footer">
-        {% if user.is_authenticated %}
-          <div class="userpill">Logged in as <b>{{ user.username }}</b></div>
-          <a class="logout-link" href="{% url 'logout' %}">⎋ Logout</a>
-        {% else %}
-          <a class="logout-link" href="{% url 'login' %}">⇢ Login</a>
-        {% endif %}
-      </div>
+    {% if user.is_authenticated %}
+        <div class="userpill">
+            Logged in as <b>{{ user.username }}</b>
+        </div>
+
+        <form action="{% url 'logout' %}" method="post" style="margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="logout-link">➝ Logout</button>
+        </form>
+
+    {% else %}
+        <a class="logout-link" href="{% url 'login' %}">➝ Login</a>
+    {% endif %}
+</div>
     </aside>
 
     <main class="main">
