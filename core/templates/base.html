@@ -1,7 +1,20 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
+
+  <script>
+  const html = document.documentElement;
+
+  try {
+    const savedTheme = localStorage.getItem("theme") || "dark";
+    html.setAttribute("data-theme", savedTheme);
+  } catch (e) {
+    html.setAttribute("data-theme", "dark");
+  }
+</script>
+
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}InternTrack{% endblock %}</title>
@@ -906,30 +919,428 @@ select:focus {
   text-align: left;
 }
   
-  </style>
-</head>
 
+:root {
+    --bg: #ffffff;
+    --text: #111;
+}
+
+[data-theme="dark"] {
+    --bg: #0f0f0f;
+    --text: #fff;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+}
+.mobile-topbar{
+  display:none;
+}
+
+.mobile-backdrop{
+  display:none;
+}
+
+.mobile-menu-btn,
+.mobile-theme-btn{
+  border:none;
+  outline:none;
+  cursor:pointer;
+}
+
+/* make logout button look like link */
+.logout-link{
+  width:100%;
+  border:none;
+  background:transparent;
+  cursor:pointer;
+  text-align:left;
+}
+
+/* ================= MOBILE RESPONSIVE ================= */
+/* ===============================
+   PREMIUM MOBILE UI
+================================== */
+
+.mobile-topbar,
+.mobile-backdrop{
+  display:none;
+}
+
+.mobile-brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-weight:800;
+  letter-spacing:-0.02em;
+  color:var(--text);
+}
+
+.mobile-brand-badge{
+  width:34px;
+  height:34px;
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(135deg, #c86bff, #6ddcff);
+  box-shadow:0 10px 30px rgba(181,123,255,0.25);
+  font-size:16px;
+}
+
+.mobile-menu-btn,
+.mobile-theme-btn{
+  width:42px;
+  height:42px;
+  border:none;
+  border-radius:14px;
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+  font-size:18px;
+  color:var(--text);
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  transition:all .22s ease;
+}
+
+.mobile-menu-btn:hover,
+.mobile-theme-btn:hover{
+  transform:translateY(-1px);
+  background:rgba(255,255,255,0.12);
+}
+
+.logout-link{
+  width:100%;
+  border:none;
+  background:transparent;
+  cursor:pointer;
+  text-align:left;
+  font:inherit;
+  color:inherit;
+}
+
+/* better button appearance when used inside form */
+form .logout-link{
+  display:flex;
+  align-items:center;
+}
+
+/* ===============================
+   MOBILE LAYOUT
+================================== */
+@media (max-width: 900px){
+
+  html, body{
+    overflow-x:hidden;
+  }
+
+  .mobile-topbar{
+    position:sticky;
+    top:0;
+    z-index:1400;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    height:72px;
+    padding:0 14px;
+    background:rgba(10,10,20,0.70);
+    border-bottom:1px solid rgba(255,255,255,0.08);
+    backdrop-filter:blur(22px);
+    -webkit-backdrop-filter:blur(22px);
+  }
+
+  html[data-theme="light"] .mobile-topbar{
+    background:rgba(255,255,255,0.74);
+    border-bottom:1px solid rgba(120,90,170,0.10);
+  }
+
+  .mobile-backdrop{
+    position:fixed;
+    inset:0;
+    z-index:1350;
+    background:rgba(4,6,16,0.55);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .28s ease;
+  }
+
+  .mobile-backdrop.show{
+    display:block;
+    opacity:1;
+    pointer-events:auto;
+  }
+
+  .layout{
+    display:block;
+  }
+
+  .sidebar{
+    position:fixed !important;
+    top:0;
+    left:0;
+    z-index:1500;
+    width:290px;
+    max-width:84vw;
+    height:100vh;
+    overflow-y:auto;
+    transform:translateX(-108%);
+    transition:transform .30s cubic-bezier(.2,.8,.2,1);
+    box-shadow:18px 0 50px rgba(0,0,0,0.28);
+  }
+
+  .sidebar.open{
+    transform:translateX(0);
+  }
+
+  .main,
+  main,
+  .main-content,
+  .container{
+    margin-left:0 !important;
+    width:100% !important;
+  }
+
+  .main,
+  main{
+    padding:18px 14px 28px !important;
+  }
+
+  .container{
+    padding:0 !important;
+  }
+
+  /* hero sections */
+  .ip-hero,
+  .pp-hero,
+  .gp-hero,
+  .sp-hero,
+  .rm-hero,
+  .dashboard-hero,
+  .hero,
+  .page-hero{
+    padding:22px 18px !important;
+    border-radius:24px !important;
+  }
+
+  /* big headings */
+  .ip-title,
+  .pp-title,
+  .gp-title,
+  .sp-title,
+  .rm-title,
+  .dashboard-title,
+  .hero-title,
+  h1{
+    font-size:34px !important;
+    line-height:1.05 !important;
+    letter-spacing:-0.04em;
+  }
+
+  .ip-subtitle,
+  .pp-subtitle,
+  .gp-subtitle,
+  .sp-subtitle,
+  .rm-subtitle,
+  .dashboard-subtitle,
+  .hero-subtitle,
+  .page-subtitle,
+  p{
+    font-size:15px !important;
+    line-height:1.65 !important;
+  }
+
+  /* all grids collapse cleanly */
+  .ip-stats,
+  .pp-stats,
+  .gp-stats,
+  .sp-stats,
+  .rm-stats,
+  .stats-grid,
+  .dashboard-grid,
+  .content-grid,
+  .two-col,
+  .three-col,
+  .four-col{
+    display:grid !important;
+    grid-template-columns:1fr !important;
+    gap:14px !important;
+  }
+
+  /* cards */
+  .ip-card,
+  .pp-card,
+  .gp-card,
+  .sp-card,
+  .rm-card,
+  .dashboard-card,
+  .card,
+  .glass-card{
+    padding:18px !important;
+    border-radius:22px !important;
+  }
+
+  /* forms and filters */
+  .ip-filter-form,
+  .pp-filter-row,
+  .rm-filter-row,
+  .form-grid,
+  .two-inputs,
+  .three-inputs,
+  .add-form-grid{
+    display:grid !important;
+    grid-template-columns:1fr !important;
+    gap:12px !important;
+  }
+
+  input,
+  select,
+  textarea,
+  .input,
+  .field,
+  .search-input{
+    min-height:52px;
+    font-size:15px !important;
+    border-radius:16px !important;
+  }
+
+  textarea{
+    min-height:120px;
+  }
+
+  /* actions stack nicely */
+  .actions,
+  .ip-actions,
+  .pp-actions,
+  .gp-actions,
+  .rm-actions,
+  .top-actions{
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    gap:10px !important;
+  }
+
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-outline,
+  .ip-btn,
+  .pp-btn,
+  .gp-btn,
+  .rm-btn{
+    width:100%;
+    justify-content:center;
+    min-height:50px;
+    border-radius:16px !important;
+    font-size:15px !important;
+  }
+
+  /* intern/project/goal item top sections */
+  .ip-top,
+  .pp-top,
+  .gp-top,
+  .rm-top,
+  .item-top{
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:flex-start !important;
+    gap:14px !important;
+  }
+
+  /* metadata chips */
+  .meta-grid,
+  .ip-meta-grid,
+  .pp-meta-grid,
+  .gp-meta-grid,
+  .rm-meta-grid{
+    display:grid !important;
+    grid-template-columns:1fr !important;
+    gap:10px !important;
+  }
+
+  /* make footer section inside sidebar nicer */
+  .sidebar-footer{
+    position:sticky;
+    bottom:0;
+    padding-top:14px;
+    background:linear-gradient(to top, rgba(10,10,20,.95), rgba(10,10,20,.72), transparent);
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+  }
+
+  html[data-theme="light"] .sidebar-footer{
+    background:linear-gradient(to top, rgba(255,255,255,.96), rgba(255,255,255,.74), transparent);
+  }
+
+  .userpill{
+    border-radius:18px !important;
+  }
+
+  /* floating button */
+  .fab{
+    right:16px !important;
+    bottom:18px !important;
+  }
+}
+
+/* extra small phones */
+@media (max-width: 520px){
+  .mobile-topbar{
+    height:68px;
+    padding:0 12px;
+  }
+
+  .mobile-brand span:last-child{
+    font-size:16px;
+  }
+
+  .mobile-menu-btn,
+  .mobile-theme-btn{
+    width:40px;
+    height:40px;
+    border-radius:12px;
+  }
+
+  .ip-title,
+  .pp-title,
+  .gp-title,
+  .sp-title,
+  .rm-title,
+  .dashboard-title,
+  .hero-title,
+  h1{
+    font-size:30px !important;
+  }
+
+  .ip-card,
+  .pp-card,
+  .gp-card,
+  .sp-card,
+  .rm-card,
+  .dashboard-card,
+  .card,
+  .glass-card{
+    padding:16px !important;
+  }
+}
+
+</style>
+
+</head>
 <body>
-  <div class="toast-wrap">
-    {% if messages %}
-      {% for message in messages %}
-        <div class="toast">
-          <div class="tmsg">{{ message }}</div>
-          <button class="tclose" onclick="this.parentElement.remove()">✕</button>
-        </div>
-      {% endfor %}
-    {% endif %}
+  <div class="mobile-topbar">
+    <button class="mobile-menu-btn" id="mobileMenuBtn" type="button">☰</button>
+    <div class="mobile-brand">InternTrack</div>
+    <button class="mobile-theme-btn" id="theme-toggle-mobile" type="button">🌙</button>
   </div>
 
+  <div class="mobile-backdrop" id="mobileBackdrop"></div>
+
   <div class="layout">
-    <aside class="sidebar">
-    <div class="brand">
-    <div class="brand-logo">⚡</div>
-    <div>
-        <div class="brand-title">InternTrack</div>
-        <div class="brand-sub">Internship Prep</div>
-    </div>
-</div>
+    <aside class="sidebar" id="sidebar">
 
     <!-- MENU -->
     <div class="menu-label">MENU</div>
@@ -1003,19 +1414,18 @@ select:focus {
       </div>
 
       <div class="sidebar-footer">
-    {% if user.is_authenticated %}
-        <div class="userpill">
-            Logged in as <b>{{ user.username }}</b>
-        </div>
+  {% if user.is_authenticated %}
+    <div class="userpill">
+      Logged in as <b>{{ user.username }}</b>
+    </div>
 
-        <form action="{% url 'logout' %}" method="post" style="margin:0;">
-            {% csrf_token %}
-            <button type="submit" class="logout-link">➝ Logout</button>
-        </form>
-
-    {% else %}
-        <a class="logout-link" href="{% url 'login' %}">➝ Login</a>
-    {% endif %}
+    <form action="{% url 'logout' %}" method="post" style="margin:0;">
+      {% csrf_token %}
+      <button type="submit" class="logout-link">➝ Logout</button>
+    </form>
+  {% else %}
+    <a class="logout-link" href="{% url 'login' %}">➝ Login</a>
+  {% endif %}
 </div>
     </aside>
 
@@ -1031,9 +1441,11 @@ select:focus {
   <script>
     (function () {
       const saved = localStorage.getItem("theme");
-      if (saved) {
-        document.documentElement.setAttribute("data-theme", saved);
-      }
+if (saved) {
+  document.documentElement.setAttribute("data-theme", saved);
+} else {
+  document.documentElement.setAttribute("data-theme", "dark");
+}
       updateToggleText();
       handleScrollFab();
       window.addEventListener("scroll", handleScrollFab);
@@ -1041,7 +1453,7 @@ select:focus {
 
     function toggleTheme() {
       const html = document.documentElement;
-      const current = html.getAttribute("data-theme") || "light";
+      const current = html.getAttribute("data-theme") || "dark";
       const next = current === "light" ? "dark" : "light";
       html.setAttribute("data-theme", next);
       localStorage.setItem("theme", next);
@@ -1067,5 +1479,89 @@ select:focus {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   </script>
+
+
+<script>
+    const toggle = document.getElementById("theme-toggle");
+    const html = document.documentElement;
+
+    // Load saved theme
+    if (localStorage.getItem("theme") === "dark") {
+        html.setAttribute("data-theme", "dark");
+    }
+
+    toggle?.addEventListener("click", () => {
+        if (html.getAttribute("data-theme") === "dark") {
+            html.setAttribute("data-theme", "light");
+            localStorage.setItem("theme", "light");
+        } else {
+            html.setAttribute("data-theme", "dark");
+            localStorage.setItem("theme", "dark");
+        }
+    });
+</script>
+
+
+
+
+
+
+
+
+<script>
+  const html = document.documentElement;
+  const sidebar = document.getElementById("sidebar");
+  const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+  const mobileBackdrop = document.getElementById("mobileBackdrop");
+  const desktopThemeToggle = document.getElementById("theme-toggle");
+  const mobileThemeToggle = document.getElementById("theme-toggle-mobile");
+
+  function applyTheme(theme) {
+    html.setAttribute("data-theme", theme);
+    localStorage.setItem("theme", theme);
+  }
+
+  const savedTheme = localStorage.getItem("theme");
+  if (savedTheme) {
+    applyTheme(savedTheme);
+  } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+    applyTheme("dark");
+  }
+
+  function toggleTheme() {
+    const current = html.getAttribute("data-theme");
+    applyTheme(current === "dark" ? "light" : "dark");
+  }
+
+  desktopThemeToggle?.addEventListener("click", toggleTheme);
+  mobileThemeToggle?.addEventListener("click", toggleTheme);
+
+  function openSidebar() {
+    sidebar?.classList.add("open");
+    mobileBackdrop?.classList.add("show");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeSidebar() {
+    sidebar?.classList.remove("open");
+    mobileBackdrop?.classList.remove("show");
+    document.body.style.overflow = "";
+  }
+
+  mobileMenuBtn?.addEventListener("click", openSidebar);
+  mobileBackdrop?.addEventListener("click", closeSidebar);
+
+  document.querySelectorAll(".sidebar a").forEach(link => {
+    link.addEventListener("click", () => {
+      if (window.innerWidth <= 900) closeSidebar();
+    });
+  });
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 900) {
+      closeSidebar();
+    }
+  });
+</script>
 </body>
 </html>
