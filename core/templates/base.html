@@ -160,152 +160,192 @@
     }
 
     .sidebar{
-      width: 300px;
-      padding: 22px 18px;
-      background: var(--sidebar-bg);
+      width: 240px;
+      padding: 16px 12px;
+      background: #0A0D14;
       color: var(--sidebar-text);
-      border-right: 1px solid var(--sidebar-border);
+      border-right: 1px solid rgba(255,255,255,0.06);
       position: sticky;
       top: 0;
       height: 100vh;
-      box-shadow: 18px 0 40px rgba(0,0,0,0.18);
-      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .sidebar::-webkit-scrollbar {
+      display: none;
     }
 
-    .brand{
-      display:flex;
-      align-items:center;
-      gap:14px;
-      margin-bottom: 18px;
+    .sb-brand-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px 24px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 16px;
     }
-
-    .brand-logo{
-      width:54px;
-      height:54px;
-      border-radius:18px;
-      background: var(--accent);
-      display:grid;
-      place-items:center;
-      box-shadow: 0 16px 34px rgba(0,0,0,0.24);
-      font-weight: 900;
-      color:white;
-      font-size: 22px;
+    .sb-logo-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #7C3AED, #6D28D9);
+      display: grid;
+      place-items: center;
+      color: white;
+      flex-shrink: 0;
     }
-
-    .brand-title{
-      font-size: 24px;
-      font-weight: 900;
-      line-height: 1.05;
-      color: #fff;
-      letter-spacing:-0.02em;
+    .sb-brand-text {
+      font-weight: 700;
+      color: white;
+      font-size: 16px;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
     }
-
-    .brand-sub{
-      font-size: 14px;
-      color: var(--sidebar-muted);
-      margin-top: 4px;
+    .sb-pro-badge {
+      background: #7C3AED;
+      color: white;
+      font-size: 9px;
+      text-transform: uppercase;
+      border-radius: 4px;
+      padding: 1px 6px;
+      width: fit-content;
+      margin-top: 2px;
+      font-weight: 700;
     }
 
     .menu-label{
-      margin: 22px 10px 12px;
-      font-size: 12px;
-      letter-spacing: 0.18em;
-      color: var(--sidebar-muted);
+      padding: 0 14px;
+      margin-bottom: 8px;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: #475569;
+      font-weight: 600;
+      text-transform: uppercase;
     }
 
     .nav{
       display:flex;
       flex-direction:column;
-      gap:12px;
+      gap:4px;
+      margin-bottom: 24px;
     }
 
     .nav a{
       text-decoration:none;
-      color: var(--sidebar-text);
+      color: #94A3B8;
       display:flex;
       align-items:center;
-      gap:14px;
-      padding: 15px 16px;
-      border-radius: 18px;
-      transition: transform .16s ease, background .16s ease, box-shadow .16s ease;
-      font-weight: 700;
-      font-size: 17px;
-      position:relative;
-      overflow:hidden;
-    }
-
-    .nav a::before{
-      content:"";
-      position:absolute;
-      inset:0;
-      background: linear-gradient(90deg, rgba(255,255,255,.05), transparent);
-      opacity:0;
-      transition:opacity .18s ease;
+      gap:12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      transition: all .15s ease;
+      font-weight: 500;
+      font-size: 14px;
+      border-left: 3px solid transparent;
     }
 
     .nav a:hover{
-      transform: translateY(-2px);
-      background: var(--sidebar-hover);
-      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
-    }
-
-    .nav a:hover::before{
-      opacity:1;
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+      color: #F1F5F9;
     }
 
     .nav a.active{
-      background: var(--sidebar-active);
-      box-shadow:
-        inset 0 0 0 1px rgba(255,255,255,0.08),
-        0 10px 24px rgba(0,0,0,0.16);
+      background: linear-gradient(135deg, rgba(124,58,237,0.25), rgba(109,40,217,0.15));
+      border-left: 3px solid #7C3AED;
+      border-radius: 10px;
+      color: #F1F5F9;
     }
 
     .nav .icon{
-      width: 28px;
-      text-align:center;
-      font-size: 20px;
-      opacity: 0.98;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+    }
+    .nav .icon svg {
+      width: 100%;
+      height: 100%;
+      stroke: currentColor;
     }
 
-    .sidebar-footer{
-      position:absolute;
-      left: 18px;
-      right: 18px;
-      bottom: 18px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(255,255,255,0.08);
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 8px 14px;
+      color: #94A3B8;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      width: fit-content;
+      transition: all .15s ease;
+      margin: 0 14px 16px 14px;
+    }
+    .theme-toggle-btn:hover {
+      background: rgba(255,255,255,0.08);
+      color: #F1F5F9;
     }
 
-    .userpill{
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 18px;
-      padding: 14px 15px;
-      font-size: 14px;
-      color: rgba(241,245,255,0.88);
-      margin-bottom: 12px;
-      backdrop-filter: blur(12px);
+    .sidebar-user-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: auto; 
     }
-
-    .logout-link{
-      display:flex;
-      align-items:center;
-      justify-content:flex-start;
-      gap:10px;
-      text-decoration:none;
-      color: rgba(241,245,255,0.96);
-      padding: 14px 15px;
-      border-radius: 18px;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.08);
+    .suc-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #7C3AED, #6D28D9);
+      color: white;
       font-weight: 700;
-      transition: transform .16s ease, background .16s ease;
-      backdrop-filter: blur(12px);
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
     }
-
-    .logout-link:hover{
-      background: rgba(255,255,255,0.10);
-      transform: translateY(-1px);
+    .suc-info {
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+      min-width: 0;
+    }
+    .suc-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: white;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .suc-role {
+      font-size: 11px;
+      color: #7C3AED;
+      font-weight: 600;
+      margin-top: 1px;
+    }
+    .suc-logout {
+      color: #64748B;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      padding: 4px;
+      transition: color .15s ease;
+      display: flex;
+    }
+    .suc-logout:hover {
+      color: #F1F5F9;
     }
 
     .main{
@@ -1342,91 +1382,91 @@ form .logout-link{
   <div class="layout">
     <aside class="sidebar" id="sidebar">
 
-    <!-- MENU -->
-    <div class="menu-label">MENU</div>
-
-    <!-- LINKS -->
-    <nav class="nav">
-        
-    </nav>
-
-    <nav class="nav">
-
-    <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
-        <span class="icon">📊</span>
-        <span>Dashboard</span>
-    </a>
-
-    <a href="{% url 'internship_list' %}" class="{% if request.resolver_match.url_name == 'internship_list' %}active{% endif %}">
-        <span class="icon">📁</span>
-        <span>My Internships</span>
-    </a>
-
-    <a href="{% url 'project_list' %}" class="{% if request.resolver_match.url_name == 'project_list' %}active{% endif %}">
-        <span class="icon">🧩</span>
-        <span>Projects</span>
-    </a>
-
-    <a href="{% url 'streak' %}" class="{% if request.resolver_match.url_name == 'streak' %}active{% endif %}">
-        <span class="icon">🔥</span>
-        <span>Streak</span>
-    </a>
-
-    <a href="{% url 'goals' %}" class="{% if request.resolver_match.url_name == 'goals' %}active{% endif %}">
-        <span class="icon">🎯</span>
-        <span>Goals</span>
-    </a>
-
-    <a href="{% url 'reminders' %}" class="{% if request.resolver_match.url_name == 'reminders' %}active{% endif %}">
-        <span class="icon">🔔</span>
-        <span>Reminders</span>
-    </a>
-
-</nav>
-
-        </a>
-
-       
-
-
-        
-
-       
-
-      <div style="margin-top:18px;">
-        <button onclick="toggleTheme()" style="
-          width:100%;
-          padding:14px;
-          border-radius:18px;
-          border:1px solid rgba(255,255,255,0.09);
-          background:rgba(255,255,255,0.06);
-          color:#eef2ff;
-          font-weight:900;
-          cursor:pointer;
-          display:flex;
-          align-items:center;
-          justify-content:center;
-          gap:10px;
-          backdrop-filter: blur(12px);
-        ">
-          🌙 Dark Mode
-        </button>
+      <div class="sb-brand-area">
+        <div class="sb-logo-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+        </div>
+        <div class="sb-brand-text">
+          InternTrack
+          <div class="sb-pro-badge">PRO</div>
+        </div>
       </div>
 
-      <div class="sidebar-footer">
-  {% if user.is_authenticated %}
-    <div class="userpill">
-      Logged in as <b>{{ user.username }}</b>
-    </div>
+      <div class="menu-label">MAIN MENU</div>
 
-    <form action="{% url 'logout' %}" method="post" style="margin:0;">
-      {% csrf_token %}
-      <button type="submit" class="logout-link">➝ Logout</button>
-    </form>
-  {% else %}
-    <a class="logout-link" href="{% url 'login' %}">➝ Login</a>
-  {% endif %}
-</div>
+      <nav class="nav">
+        <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+            <span class="icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            </span>
+            <span>Dashboard</span>
+        </a>
+
+        <a href="{% url 'internship_list' %}" class="{% if request.resolver_match.url_name == 'internship_list' %}active{% endif %}">
+            <span class="icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+            </span>
+            <span>My Internships</span>
+        </a>
+
+        <a href="{% url 'project_list' %}" class="{% if request.resolver_match.url_name == 'project_list' %}active{% endif %}">
+            <span class="icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            </span>
+            <span>Projects</span>
+        </a>
+      </nav>
+
+      <div class="menu-label">HABITS & GOALS</div>
+
+      <nav class="nav">
+        <a href="{% url 'streak' %}" class="{% if request.resolver_match.url_name == 'streak' %}active{% endif %}">
+            <span class="icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+            </span>
+            <span>Streak</span>
+        </a>
+
+        <a href="{% url 'goals' %}" class="{% if request.resolver_match.url_name == 'goals' %}active{% endif %}">
+            <span class="icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+            </span>
+            <span>Goals</span>
+        </a>
+
+        <a href="{% url 'reminders' %}" class="{% if request.resolver_match.url_name == 'reminders' %}active{% endif %}">
+            <span class="icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            </span>
+            <span>Reminders</span>
+        </a>
+      </nav>
+
+      <button class="theme-toggle-btn" onclick="toggleTheme()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg> Theme Toggle
+      </button>
+
+      {% if user.is_authenticated %}
+      <div class="sidebar-user-card">
+        <div class="suc-avatar">
+          {{ user.username|make_list|first|upper }}
+        </div>
+        <div class="suc-info">
+          <span class="suc-name">{{ user.username }}</span>
+          <span class="suc-role">Pro Member</span>
+        </div>
+        <form action="{% url 'logout' %}" method="post" style="margin:0;">
+          {% csrf_token %}
+          <button type="submit" class="suc-logout" title="Logout">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          </button>
+        </form>
+      </div>
+      {% else %}
+      <div style="margin-top: auto;">
+        <a class="theme-toggle-btn" href="{% url 'login' %}">➝ Login</a>
+      </div>
+      {% endif %}
     </aside>
 
     <main class="main">
@@ -1461,12 +1501,12 @@ if (saved) {
     }
 
     function updateToggleText() {
-      const btn = document.querySelector(".sidebar button");
+      const btn = document.querySelector(".theme-toggle-btn");
       if (!btn) return;
       const mode = document.documentElement.getAttribute("data-theme");
       btn.innerHTML = mode === "dark"
-        ? "☀️ Light Mode"
-        : "🌙 Dark Mode";
+        ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg> Light Mode`
+        : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> Dark Mode`;
     }
 
     function handleScrollFab() {
